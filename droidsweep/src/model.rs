@@ -48,7 +48,13 @@ impl Severity {
             _ => "note",
         }
     }
-    pub const DESC: [Severity; 5] = [Severity::Critical, Severity::High, Severity::Medium, Severity::Low, Severity::Info];
+    pub const DESC: [Severity; 5] = [
+        Severity::Critical,
+        Severity::High,
+        Severity::Medium,
+        Severity::Low,
+        Severity::Info,
+    ];
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, ValueEnum)]
@@ -110,7 +116,14 @@ pub struct Finding {
 }
 
 impl Finding {
-    pub fn new(id: &str, title: &str, category: &str, severity: Severity, confidence: Confidence, cwe: &str) -> Self {
+    pub fn new(
+        id: &str,
+        title: &str,
+        category: &str,
+        severity: Severity,
+        confidence: Confidence,
+        cwe: &str,
+    ) -> Self {
         Finding {
             id: id.into(),
             title: title.into(),

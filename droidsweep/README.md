@@ -15,6 +15,8 @@ Needs a recent Rust toolchain (1.80+; tested on 1.89).
     droidsweep app_out -o report_dir             # decompiled dir (jadx or apktool layout)
     droidsweep app.apk -o report_dir             # needs jadx or apktool on PATH
 
+When given an APK, droidsweep resolves input/output paths to absolute paths before invoking external tools (the jadx/apktool wrappers change directory). If JADX fails without usable output it automatically falls back to apktool; if JADX exits non-zero after producing a manifest and sources (common on large apps), that partial decompilation is used with a warning. Use `--decompiler apktool` to force apktool.
+
 Useful flags: `--min-severity`, `--min-confidence low|medium|high` (default medium), `--include-libs`, `--app-only`,
 `--ignore RULE,PREFIX-`, `--fail-on high` (exit 2, for CI), `--format md,json,sarif`, `--no-frida`, `--threads N`.
 

@@ -6,13 +6,20 @@ use crate::model::*;
 use std::collections::BTreeSet;
 
 fn has_cat(r: &Report, ids: &[&str]) -> bool {
-    r.findings.iter().any(|f| ids.iter().any(|i| f.id.starts_with(i)))
+    r.findings
+        .iter()
+        .any(|f| ids.iter().any(|i| f.id.starts_with(i)))
 }
 fn prot(r: &Report, name: &str) -> bool {
     r.protections.iter().any(|p| p.name == name && p.detected)
 }
 fn rel(r: &Report, ids: &[&str]) -> Vec<String> {
-    let mut v: Vec<String> = r.findings.iter().filter(|f| ids.iter().any(|i| f.id.starts_with(i))).map(|f| f.id.clone()).collect();
+    let mut v: Vec<String> = r
+        .findings
+        .iter()
+        .filter(|f| ids.iter().any(|i| f.id.starts_with(i)))
+        .map(|f| f.id.clone())
+        .collect();
     v.sort();
     v.dedup();
     v
@@ -21,8 +28,20 @@ fn rel(r: &Report, ids: &[&str]) -> Vec<String> {
 pub fn plan(r: &Report) -> Vec<DynStep> {
     let pkg = &r.app.package;
     let mut steps: Vec<DynStep> = Vec::new();
-    let mut add = |priority: u8, title: &str, why: String, tools: &[&str], commands: Vec<String>, related: Vec<String>| {
-        steps.push(DynStep { priority, title: title.into(), why, tools: tools.iter().map(|s| s.to_string()).collect(), commands, related });
+    let mut add = |priority: u8,
+                   title: &str,
+                   why: String,
+                   tools: &[&str],
+                   commands: Vec<String>,
+                   related: Vec<String>| {
+        steps.push(DynStep {
+            priority,
+            title: title.into(),
+            why,
+            tools: tools.iter().map(|s| s.to_string()).collect(),
+            commands,
+            related,
+        });
     };
 
     add(0, "Prepare the test environment & baseline the app",
@@ -37,8 +56,17 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
         ],
         vec![]);
 
-    let anti: Vec<&str> = ["Root detection", "Emulator detection", "Frida / instrumentation detection", "Debugger detection", "Play Integrity / SafetyNet", "Signature / tamper check"]
-        .into_iter().filter(|n| prot(r, n)).collect();
+    let anti: Vec<&str> = [
+        "Root detection",
+        "Emulator detection",
+        "Frida / instrumentation detection",
+        "Debugger detection",
+        "Play Integrity / SafetyNet",
+        "Signature / tamper check",
+    ]
+    .into_iter()
+    .filter(|n| prot(r, n))
+    .collect();
     if !anti.is_empty() {
         add(1, "Plan for anti-analysis controls",
             format!("Detected: {}. These can abort the app or change behaviour under test.", anti.join(", ")),
@@ -58,9 +86,13 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
         "Start Burp/mitmproxy on all interfaces; install the CA; set the device proxy (command in step 0).".to_string(),
         "Walk every feature while proxying; save the flows for later replay and diffing.".to_string(),
     ];
-    let mut why = String::from("Network behaviour confirms TLS/cleartext findings and reveals the real API surface.");
+    let mut why = String::from(
+        "Network behaviour confirms TLS/cleartext findings and reveals the real API surface.",
+    );
     if user_ca {
-        why.push_str(" network-security-config trusts user CAs, so a user-installed proxy CA should work.");
+        why.push_str(
+            " network-security-config trusts user CAs, so a user-installed proxy CA should work.",
+        );
     } else if r.app.target_sdk.unwrap_or(0) >= 24 {
         why.push_str(" targetSdk >= 24 without a user-CA trust anchor: apps ignore user CAs, so install the proxy CA into the system store (rooted/writable system) or use a debug build config.");
     }
@@ -71,23 +103,56 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
     if has_cat(r, &["TLS-TRUSTALL", "TLS-HOSTNAME-ALL", "WV-SSL-PROCEED"]) {
         why.push_str(" Static analysis found validation-bypass code: test with a proxy using an UNTRUSTED CA - if traffic still flows it is exploitable.");
     }
-    if !r.cleartext_urls.is_empty() || has_cat(r, &["MF-CLEARTEXT", "NSC-CLEARTEXT", "TLS-HTTP-URL"]) {
-        tcmds.push("In the proxy filter for scheme http:// and note which hosts carry credentials/tokens.".into());
+    if !r.cleartext_urls.is_empty()
+        || has_cat(r, &["MF-CLEARTEXT", "NSC-CLEARTEXT", "TLS-HTTP-URL"])
+    {
+        tcmds.push(
+            "In the proxy filter for scheme http:// and note which hosts carry credentials/tokens."
+                .into(),
+        );
     }
-    add(1, "Intercept and baseline network traffic", why, &["Burp Suite", "mitmproxy", "objection", "Frida"], tcmds, rel(r, &["TLS-", "MF-CLEARTEXT", "NSC-", "WV-SSL"]));
+    add(
+        1,
+        "Intercept and baseline network traffic",
+        why,
+        &["Burp Suite", "mitmproxy", "objection", "Frida"],
+        tcmds,
+        rel(r, &["TLS-", "MF-CLEARTEXT", "NSC-", "WV-SSL"]),
+    );
 
     if !r.attack_paths.is_empty() {
         let mut cmds = Vec::new();
         for p in r.attack_paths.iter().take(12) {
-            let keys = r.sources.intent_extra_keys.get(&p.file).cloned().unwrap_or_default();
-            let extras: String = keys.iter().take(4).map(|k| format!(" --es {k} TEST_{}", k.to_uppercase())).collect();
+            let keys = r
+                .sources
+                .intent_extra_keys
+                .get(&p.file)
+                .cloned()
+                .unwrap_or_default();
+            let extras: String = keys
+                .iter()
+                .take(4)
+                .map(|k| format!(" --es {k} TEST_{}", k.to_uppercase()))
+                .collect();
             let c = match p.component_kind.as_str() {
                 "service" => format!("adb shell am startservice -n {pkg}/{}{extras}", p.component),
                 "receiver" => format!("adb shell am broadcast -n {pkg}/{}{extras}", p.component),
-                "provider" => format!("adb shell content query --uri content://<authority-of-{}>/", p.component.rsplit('.').next().unwrap_or("")),
+                "provider" => format!(
+                    "adb shell content query --uri content://<authority-of-{}>/",
+                    p.component.rsplit('.').next().unwrap_or("")
+                ),
                 _ => format!("adb shell am start -n {pkg}/{}{extras}", p.component),
             };
-            cmds.push(format!("# {} -> sinks: {}", p.file, p.sinks.iter().take(4).cloned().collect::<Vec<_>>().join(", ")));
+            cmds.push(format!(
+                "# {} -> sinks: {}",
+                p.file,
+                p.sinks
+                    .iter()
+                    .take(4)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
             cmds.push(c);
         }
         cmds.push("Watch logcat + the Frida trace (frida_trace.js) for the flagged sinks receiving your marker values.".into());
@@ -96,19 +161,51 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
             &["adb", "Frida", "drozer"], cmds, rel(r, &["SQL-", "WV-", "PATH-", "IPC-", "DESER-", "EXEC-"]));
     }
 
-    let exported: Vec<&Component> = r.components.iter().filter(|c| c.exported && c.enabled && !c.launcher).collect();
+    let exported: Vec<&Component> = r
+        .components
+        .iter()
+        .filter(|c| c.exported && c.enabled && !c.launcher)
+        .collect();
     if !exported.is_empty() {
-        let mut cmds = vec![format!("drozer console connect  ->  run app.package.attacksurface {pkg}")];
+        let mut cmds = vec![format!(
+            "drozer console connect  ->  run app.package.attacksurface {pkg}"
+        )];
         for c in exported.iter().take(25) {
             cmds.push(match c.kind.as_str() {
-                "service" => format!("adb shell am startservice -n {pkg}/{}   # {}", c.name, perm_note(c)),
-                "receiver" => format!("adb shell am broadcast -n {pkg}/{}{}   # {}", c.name, c.actions.first().map(|a| format!(" -a {a}")).unwrap_or_default(), perm_note(c)),
-                "provider" => format!("adb shell content query --uri content://{}/   # {}", c.authorities.first().cloned().unwrap_or("<authority>".into()), perm_note(c)),
-                _ => format!("adb shell am start -n {pkg}/{}   # {}", c.name, perm_note(c)),
+                "service" => format!(
+                    "adb shell am startservice -n {pkg}/{}   # {}",
+                    c.name,
+                    perm_note(c)
+                ),
+                "receiver" => format!(
+                    "adb shell am broadcast -n {pkg}/{}{}   # {}",
+                    c.name,
+                    c.actions
+                        .first()
+                        .map(|a| format!(" -a {a}"))
+                        .unwrap_or_default(),
+                    perm_note(c)
+                ),
+                "provider" => format!(
+                    "adb shell content query --uri content://{}/   # {}",
+                    c.authorities
+                        .first()
+                        .cloned()
+                        .unwrap_or("<authority>".into()),
+                    perm_note(c)
+                ),
+                _ => format!(
+                    "adb shell am start -n {pkg}/{}   # {}",
+                    c.name,
+                    perm_note(c)
+                ),
             });
         }
         if exported.len() > 25 {
-            cmds.push(format!("... {} more exported components in the report", exported.len() - 25));
+            cmds.push(format!(
+                "... {} more exported components in the report",
+                exported.len() - 25
+            ));
         }
         add(2, "Enumerate and probe every exported component",
             "Confirm each statically exported component is reachable, what happens with missing/odd extras, and whether permission checks hold.".into(),
@@ -118,11 +215,23 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
     if !r.deep_links.is_empty() {
         let mut cmds = Vec::new();
         for d in r.deep_links.iter().take(20) {
-            cmds.push(format!("adb shell am start -W -a android.intent.action.VIEW -d \"{}\" {pkg}", d.url));
+            cmds.push(format!(
+                "adb shell am start -W -a android.intent.action.VIEW -d \"{}\" {pkg}",
+                d.url
+            ));
         }
         cmds.push("Vary each query parameter listed in the report's source inventory (empty, very long, URL-encoded, unexpected scheme) and watch for crashes, redirects and WebView loads.".into());
-        add(2, "Exercise deep links / app links", format!("{} browsable deep link(s) are external entry points.", r.deep_links.len()),
-            &["adb", "Frida"], cmds, rel(r, &["MF-APPLINK", "WV-LOAD"]));
+        add(
+            2,
+            "Exercise deep links / app links",
+            format!(
+                "{} browsable deep link(s) are external entry points.",
+                r.deep_links.len()
+            ),
+            &["adb", "Frida"],
+            cmds,
+            rel(r, &["MF-APPLINK", "WV-LOAD"]),
+        );
     }
 
     let providers: Vec<&&Component> = exported.iter().filter(|c| c.kind == "provider").collect();
@@ -132,8 +241,14 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
             format!("drozer: run scanner.provider.injection -a {pkg}   /   run scanner.provider.traversal -a {pkg}"),
         ];
         for p in providers.iter().take(8) {
-            let auth = p.authorities.first().cloned().unwrap_or("<authority>".into());
-            cmds.push(format!("adb shell content query --uri content://{auth}/ --projection '*'"));
+            let auth = p
+                .authorities
+                .first()
+                .cloned()
+                .unwrap_or("<authority>".into());
+            cmds.push(format!(
+                "adb shell content query --uri content://{auth}/ --projection '*'"
+            ));
         }
         add(2, "Test exported ContentProviders (read, injection, traversal)",
             "Providers combine data access, SQL and file APIs; check permission enforcement per URI and grantUriPermissions behaviour.".into(),
@@ -188,27 +303,72 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
         for u in r.firebase_urls.iter().take(4) {
             cmds.push(format!("curl -s \"{u}/.json?shallow=true\"   # unauthenticated read check (your own/authorised project only)"));
         }
-        add(3, "Assess exposed backends and secrets", "Hardcoded keys and Firebase endpoints need live verification to rate real impact.".into(),
-            &["curl", "provider consoles"], cmds, secrets);
+        add(
+            3,
+            "Assess exposed backends and secrets",
+            "Hardcoded keys and Firebase endpoints need live verification to rate real impact."
+                .into(),
+            &["curl", "provider consoles"],
+            cmds,
+            secrets,
+        );
     }
 
     if r.app.debuggable {
-        add(3, "Use the debuggable flag for white-box inspection", "android:debuggable is true.".into(), &["jdb", "Android Studio", "adb"],
-            vec![format!("adb shell am start -D -n {pkg}/<launcher-activity>"), "adb forward tcp:8700 jdwp:<pid>; jdb -attach localhost:8700".into(),
-                 format!("adb shell run-as {pkg} cat shared_prefs/*.xml")], rel(r, &["MF-DEBUGGABLE"]));
+        add(
+            3,
+            "Use the debuggable flag for white-box inspection",
+            "android:debuggable is true.".into(),
+            &["jdb", "Android Studio", "adb"],
+            vec![
+                format!("adb shell am start -D -n {pkg}/<launcher-activity>"),
+                "adb forward tcp:8700 jdwp:<pid>; jdb -attach localhost:8700".into(),
+                format!("adb shell run-as {pkg} cat shared_prefs/*.xml"),
+            ],
+            rel(r, &["MF-DEBUGGABLE"]),
+        );
     }
 
-    let reflection_hits = has_cat(r, &["REFLECT-", "CODE-LOADCLASS", "CODE-DYNAMIC-LOAD", "CODE-EMBEDDED"]);
-    if reflection_hits || prot(r, "Reflection usage") || prot(r, "JNI native methods") || !r.native_jni.is_empty() || !r.embedded_code.is_empty() {
+    let reflection_hits = has_cat(
+        r,
+        &[
+            "REFLECT-",
+            "CODE-LOADCLASS",
+            "CODE-DYNAMIC-LOAD",
+            "CODE-EMBEDDED",
+        ],
+    );
+    if reflection_hits
+        || prot(r, "Reflection usage")
+        || prot(r, "JNI native methods")
+        || !r.native_jni.is_empty()
+        || !r.embedded_code.is_empty()
+    {
         let mut cmds = vec![
             format!("frida -U -f {pkg} -l frida_trace.js   # REFLECT / DEXLOAD / NATIVE sections log real targets"),
             format!("frida-trace -U -f {pkg} -j 'java.lang.Class!forName' -j 'java.lang.ClassLoader!loadClass' -j 'java.lang.reflect.Method!invoke'"),
         ];
         if !r.reflection_targets.is_empty() {
-            cmds.push(format!("# Literal targets seen statically: {}", r.reflection_targets.iter().take(8).cloned().collect::<Vec<_>>().join(", ")));
+            cmds.push(format!(
+                "# Literal targets seen statically: {}",
+                r.reflection_targets
+                    .iter()
+                    .take(8)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
         }
         if !r.embedded_code.is_empty() {
-            cmds.push(format!("# Embedded artifacts to trace: {}", r.embedded_code.iter().take(6).cloned().collect::<Vec<_>>().join(", ")));
+            cmds.push(format!(
+                "# Embedded artifacts to trace: {}",
+                r.embedded_code
+                    .iter()
+                    .take(6)
+                    .cloned()
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ));
             cmds.push("locate the runtime path passed to DexClassLoader/PathClassLoader; verify it is app-private and integrity-checked".into());
         }
         if !r.native_jni.is_empty() || prot(r, "JNI native methods") {
@@ -216,7 +376,15 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
                 cmds.push(format!("readelf -Ws {l} | grep -E 'JNI_OnLoad|RegisterNatives|Java_'   # inspect JNI exports"));
             }
             if !r.native_jni.is_empty() {
-                cmds.push(format!("# Markers found in .so: {}", r.native_jni.iter().take(6).cloned().collect::<Vec<_>>().join("; ")));
+                cmds.push(format!(
+                    "# Markers found in .so: {}",
+                    r.native_jni
+                        .iter()
+                        .take(6)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join("; ")
+                ));
             }
         }
         let why = if reflection_hits || !r.reflection_targets.is_empty() {
@@ -224,9 +392,28 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
         } else {
             "Native/JNI code is outside Java/Kotlin analysis; confirm which native entry points are registered and reachable."
         };
-        add(3, "Trace reflection, dynamic code loading and JNI bridges", why.into(),
-            &["Frida", "frida-trace", "JADX Find Usage", "Ghidra / radare2"], cmds,
-            rel(r, &["REFLECT-", "CODE-", "IND-REFLECTION", "IND-NATIVE", "IND-REFLECT"]));
+        add(
+            3,
+            "Trace reflection, dynamic code loading and JNI bridges",
+            why.into(),
+            &[
+                "Frida",
+                "frida-trace",
+                "JADX Find Usage",
+                "Ghidra / radare2",
+            ],
+            cmds,
+            rel(
+                r,
+                &[
+                    "REFLECT-",
+                    "CODE-",
+                    "IND-REFLECTION",
+                    "IND-NATIVE",
+                    "IND-REFLECT",
+                ],
+            ),
+        );
     }
 
     if !r.native_libs.is_empty() || !r.frameworks.is_empty() {
@@ -242,7 +429,14 @@ pub fn plan(r: &Report) -> Vec<DynStep> {
         if !r.native_libs.is_empty() {
             cmds.push(format!("Native libraries: {}. Disassemble with Ghidra/radare2; hook exports with Frida Interceptor.attach(Module.getExportByName(...)).", r.native_libs.iter().take(6).cloned().collect::<Vec<_>>().join(", ")));
         }
-        add(4, "Follow up on native code and cross-platform frameworks", "Static Java/Kotlin analysis does not cover these layers.".into(), &["Ghidra", "Frida", "reFlutter", "hermes-dec"], cmds, vec![]);
+        add(
+            4,
+            "Follow up on native code and cross-platform frameworks",
+            "Static Java/Kotlin analysis does not cover these layers.".into(),
+            &["Ghidra", "Frida", "reFlutter", "hermes-dec"],
+            cmds,
+            vec![],
+        );
     }
 
     if r.stats.obfuscation_ratio > 0.4 {
@@ -316,8 +510,11 @@ Java.perform(function () {
         "  trace('javax.crypto.Cipher', 'getInstance', 'CRYPTO'); trace('javax.crypto.Cipher', 'init', 'CRYPTO'); trace('javax.crypto.Cipher', 'doFinal', 'CRYPTO');\n  trace('javax.crypto.spec.SecretKeySpec', '$init', 'CRYPTO-KEY'); trace('javax.crypto.spec.IvParameterSpec', '$init', 'CRYPTO-IV');\n  trace('java.security.MessageDigest', 'getInstance', 'CRYPTO-HASH');");
     sec("Files / paths", c(&["Path Traversal", "Storage"]),
         "  trace('java.io.File', '$init', 'FILE'); trace('java.io.FileOutputStream', '$init', 'FILE'); trace('java.io.FileInputStream', '$init', 'FILE');\n  trace('android.content.ContextWrapper', 'openFileOutput', 'FILE');");
-    sec("Prefs", c(&["Storage"]),
-        "  trace('android.app.SharedPreferencesImpl$EditorImpl', 'putString', 'PREFS');");
+    sec(
+        "Prefs",
+        c(&["Storage"]),
+        "  trace('android.app.SharedPreferencesImpl$EditorImpl', 'putString', 'PREFS');",
+    );
     sec("Exec / dynamic code", c(&["Code Execution", "Deserialization"]),
         "  trace('java.lang.Runtime', 'exec', 'EXEC'); trace('java.lang.ProcessBuilder', 'start', 'EXEC');\n  trace('dalvik.system.DexClassLoader', '$init', 'DEXLOAD'); trace('java.io.ObjectInputStream', 'readObject', 'DESER');");
     let reflect_or_native = c(&["Code Execution", "Deserialization", "Resilience"])
@@ -333,8 +530,11 @@ Java.perform(function () {
         "  ['startActivity','startActivityForResult','startService','sendBroadcast'].forEach(function (m) { trace('android.content.ContextWrapper', m, 'INTENT'); });\n  trace('android.app.Activity', 'startActivity', 'INTENT'); trace('android.app.Activity', 'startActivityForResult', 'INTENT');");
     sec("TLS (log only)", c(&["Network/TLS"]),
         "  trace('javax.net.ssl.HttpsURLConnection', 'setHostnameVerifier', 'TLS'); trace('javax.net.ssl.HttpsURLConnection', 'setDefaultHostnameVerifier', 'TLS'); trace('javax.net.ssl.SSLContext', 'init', 'TLS');");
-    sec("Clipboard", c(&["Storage"]),
-        "  trace('android.content.ClipboardManager', 'setPrimaryClip', 'CLIPBOARD');");
+    sec(
+        "Clipboard",
+        c(&["Storage"]),
+        "  trace('android.content.ClipboardManager', 'setPrimaryClip', 'CLIPBOARD');",
+    );
     s.push_str("  tag('droidsweep', 'tracing hooks installed');\n});\n");
     s
 }

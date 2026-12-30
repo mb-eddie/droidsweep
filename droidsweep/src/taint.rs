@@ -157,8 +157,12 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
     let mut class_to_file: HashMap<String, String> = HashMap::new();
     for f in &facts {
         if !f.class.is_empty() {
-            class_to_file.entry(f.class.clone()).or_insert_with(|| f.file.clone());
-            class_to_file.entry(class_simple(&f.class).to_string()).or_insert_with(|| f.file.clone());
+            class_to_file
+                .entry(f.class.clone())
+                .or_insert_with(|| f.file.clone());
+            class_to_file
+                .entry(class_simple(&f.class).to_string())
+                .or_insert_with(|| f.file.clone());
         }
     }
 
@@ -167,7 +171,10 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
     let mut by_name: HashMap<String, Vec<(usize, usize)>> = HashMap::new();
     for (fi, f) in facts.iter().enumerate() {
         for (mi, m) in f.methods.iter().enumerate() {
-            by_class_name.entry((m.class.clone(), m.name.clone())).or_default().push((fi, mi));
+            by_class_name
+                .entry((m.class.clone(), m.name.clone()))
+                .or_default()
+                .push((fi, mi));
             by_name.entry(m.name.clone()).or_default().push((fi, mi));
         }
     }
@@ -195,7 +202,10 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                         .strip_prefix("@F:")
                         .and_then(|x| x.split_once(':').map(|(c, _)| c))
                     {
-                        class_to_file.get(cls).cloned().unwrap_or_else(|| f.file.clone())
+                        class_to_file
+                            .get(cls)
+                            .cloned()
+                            .unwrap_or_else(|| f.file.clone())
                     } else {
                         f.file.clone()
                     };
@@ -215,7 +225,10 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                 let tf = facts[tfi];
                 let tm = &tf.methods[tmi];
                 if tf.file != f.file {
-                    call_graph.entry(f.file.clone()).or_default().insert(tf.file.clone());
+                    call_graph
+                        .entry(f.file.clone())
+                        .or_default()
+                        .insert(tf.file.clone());
                 }
                 // Arguments -> callee parameters.
                 for (ai, arg_syms) in call.args.iter().enumerate() {
@@ -223,13 +236,23 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                         let psym = local_sym(&tf.file, tmi, &p.name);
                         let desc = Some(format!(
                             "call {}(arg '{}') @{}:L{} -> {}:L{}",
-                            method_display(tm), p.name, f.file, call.line, tf.file, tm.start_line
+                            method_display(tm),
+                            p.name,
+                            f.file,
+                            call.line,
+                            tf.file,
+                            tm.start_line
                         ));
                         for s in arg_syms {
                             add_edge(s, &psym, desc.clone(), &tf.file);
                         }
                         if let Some(Some(tag)) = call.arg_inline.get(ai) {
-                            inline_seeds.push((psym.clone(), tag.clone(), f.file.clone(), tf.file.clone()));
+                            inline_seeds.push((
+                                psym.clone(),
+                                tag.clone(),
+                                f.file.clone(),
+                                tf.file.clone(),
+                            ));
                         }
                     }
                 }
@@ -238,7 +261,11 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                     let rsym = return_sym(&tf.file, tmi);
                     let desc = Some(format!(
                         "return {} @{}:L{} -> @{}:L{}",
-                        method_display(tm), tf.file, tm.start_line, f.file, call.line
+                        method_display(tm),
+                        tf.file,
+                        tm.start_line,
+                        f.file,
+                        call.line
                     ));
                     for lhs in &call.lhs {
                         add_edge(&rsym, lhs, desc.clone(), &f.file);
@@ -248,14 +275,21 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
             // Reflection resolution: try constant method names and argument mapping.
             if let Some((ref cls_hint, ref target_name)) = call.reflect_target {
                 let refl_targets = resolve_reflection(
-                    f, cls_hint.as_deref(), target_name, &by_class_name, &by_name,
+                    f,
+                    cls_hint.as_deref(),
+                    target_name,
+                    &by_class_name,
+                    &by_name,
                 );
                 let arg_offset = if call.callee == "invoke" { 1 } else { 0 };
                 for (tfi, tmi) in refl_targets {
                     let tf = facts[tfi];
                     let tm = &tf.methods[tmi];
                     if tf.file != f.file {
-                        call_graph.entry(f.file.clone()).or_default().insert(tf.file.clone());
+                        call_graph
+                            .entry(f.file.clone())
+                            .or_default()
+                            .insert(tf.file.clone());
                     }
                     for (ai, arg_syms) in call.args.iter().enumerate() {
                         if ai < arg_offset {
@@ -265,7 +299,12 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                             let psym = local_sym(&tf.file, tmi, &p.name);
                             let desc = Some(format!(
                                 "reflective call {}(arg '{}') @{}:L{} -> {}:L{}",
-                                method_display(tm), p.name, f.file, call.line, tf.file, tm.start_line
+                                method_display(tm),
+                                p.name,
+                                f.file,
+                                call.line,
+                                tf.file,
+                                tm.start_line
                             ));
                             for s in arg_syms {
                                 add_edge(s, &psym, desc.clone(), &tf.file);
@@ -276,7 +315,11 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                         let rsym = return_sym(&tf.file, tmi);
                         let desc = Some(format!(
                             "reflective return {} @{}:L{} -> @{}:L{}",
-                            method_display(tm), tf.file, tm.start_line, f.file, call.line
+                            method_display(tm),
+                            tf.file,
+                            tm.start_line,
+                            f.file,
+                            call.line
                         ));
                         for lhs in &call.lhs {
                             add_edge(&rsym, lhs, desc.clone(), &f.file);
@@ -294,8 +337,14 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
         for s in &f.seeds {
             let path: Vec<String> = s.via.iter().cloned().collect();
             add_seed(
-                &mut map, &mut queue, s.sym.clone(), s.tag.clone(), path,
-                vec![f.file.clone()], f.file.clone(), false,
+                &mut map,
+                &mut queue,
+                s.sym.clone(),
+                s.tag.clone(),
+                path,
+                vec![f.file.clone()],
+                f.file.clone(),
+                false,
             );
         }
     }
@@ -307,15 +356,23 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
             vec![callee_file.clone()]
         };
         add_seed(
-            &mut map, &mut queue, sym, tag, vec!["inline source argument".to_string()],
-            files, callee_file, cross,
+            &mut map,
+            &mut queue,
+            sym,
+            tag,
+            vec!["inline source argument".to_string()],
+            files,
+            callee_file,
+            cross,
         );
     }
 
     // 4. BFS propagation
     let mut updates = 0usize;
     while let Some(sym) = queue.pop_front() {
-        let Some(tag) = map.get(&sym).cloned() else { continue };
+        let Some(tag) = map.get(&sym).cloned() else {
+            continue;
+        };
         let Some(outs) = adj.get(&sym) else { continue };
         if tag.path.len() >= MAX_HOPS {
             continue;
@@ -334,7 +391,9 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
             }
             let mut files_list = tag.files.clone();
             let cross = tag.cross_file || e.to_file != tag.last_file;
-            if e.to_file != tag.last_file && files_list.last().map(|s| s != &e.to_file).unwrap_or(true) {
+            if e.to_file != tag.last_file
+                && files_list.last().map(|s| s != &e.to_file).unwrap_or(true)
+            {
                 files_list.push(e.to_file.clone());
             }
             let t = Tag {
@@ -365,8 +424,18 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                     let better = match best {
                         None => true,
                         Some(b) => {
-                            let key_t = (t.cross_file, std::cmp::Reverse(t.path.len()), &t.source, &t.path);
-                            let key_b = (b.cross_file, std::cmp::Reverse(b.path.len()), &b.source, &b.path);
+                            let key_t = (
+                                t.cross_file,
+                                std::cmp::Reverse(t.path.len()),
+                                &t.source,
+                                &t.path,
+                            );
+                            let key_b = (
+                                b.cross_file,
+                                std::cmp::Reverse(b.path.len()),
+                                &b.source,
+                                &b.path,
+                            );
                             key_t > key_b
                         }
                     };
@@ -375,7 +444,14 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                     }
                 }
             }
-            let mut source_tag = best.map(|t| (t.source.clone(), t.path.clone(), t.files.clone(), t.cross_file));
+            let mut source_tag = best.map(|t| {
+                (
+                    t.source.clone(),
+                    t.path.clone(),
+                    t.files.clone(),
+                    t.cross_file,
+                )
+            });
             if source_tag.is_none() {
                 if let Some(inline) = &sink.inline_source {
                     source_tag = Some((inline.clone(), vec![], vec![f.file.clone()], false));
@@ -399,7 +475,11 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                 if cross || hit.tainted_by.is_none() {
                     hit.tainted_by = Some(full);
                 }
-                hit.confidence = if hit.sanitizer { Confidence::Medium } else { Confidence::High };
+                hit.confidence = if hit.sanitizer {
+                    Confidence::Medium
+                } else {
+                    Confidence::High
+                };
                 if flow_files.last().map(|x| x != &f.file).unwrap_or(true) {
                     flow_files.push(f.file.clone());
                 }
@@ -411,7 +491,11 @@ pub fn propagate(files: &mut [FileResult]) -> TaintResult {
                         path,
                         files: flow_files,
                         cross_file: cross,
-                        confidence: if hit.sanitizer { Confidence::Medium } else { Confidence::High },
+                        confidence: if hit.sanitizer {
+                            Confidence::Medium
+                        } else {
+                            Confidence::High
+                        },
                     });
                 }
             }
@@ -441,7 +525,13 @@ fn add_seed(
     if sym.is_empty() || map.contains_key(&sym) {
         return;
     }
-    let t = Tag { source, path, files: files_list, last_file, cross_file: cross };
+    let t = Tag {
+        source,
+        path,
+        files: files_list,
+        last_file,
+        cross_file: cross,
+    };
     map.insert(sym.clone(), t);
     queue.push_back(sym);
 }
@@ -507,7 +597,13 @@ fn resolve_call(
 
     // Static / qualified call whose receiver looks like a class name.
     if let Some(recv) = &call.receiver {
-        if recv.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) || recv.contains('.') {
+        if recv
+            .chars()
+            .next()
+            .map(|c| c.is_ascii_uppercase())
+            .unwrap_or(false)
+            || recv.contains('.')
+        {
             let want = class_simple(recv.trim_end_matches(".class"));
             for (key, list) in by_class_name {
                 if key.1 == call.callee && keys_class_matches(&key.0, want) {
@@ -591,7 +687,9 @@ fn resolve_reflection(
 }
 
 fn keys_class_matches(full: &str, want_simple: &str) -> bool {
-    full == want_simple || class_simple(full) == want_simple || full.ends_with(&format!(".{want_simple}"))
+    full == want_simple
+        || class_simple(full) == want_simple
+        || full.ends_with(&format!(".{want_simple}"))
 }
 
 pub fn strip_generics(s: &str) -> String {
@@ -605,7 +703,11 @@ pub fn strip_generics(s: &str) -> String {
             _ => {}
         }
     }
-    out.trim().trim_start_matches("? extends ").trim_start_matches("? super ").trim().to_string()
+    out.trim()
+        .trim_start_matches("? extends ")
+        .trim_start_matches("? super ")
+        .trim()
+        .to_string()
 }
 
 /// Utility used by extraction: split a parameter list or argument list at top-level commas.

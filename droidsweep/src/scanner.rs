@@ -4,8 +4,8 @@
 use crate::model::Confidence;
 use crate::rules::{Kind, Rule, Scope};
 use crate::taint::{
-    field_sym, local_sym, return_sym, split_top_level, strip_generics, CallFact, EdgeFact, FileFacts, MethodDef, ParamDef,
-    SeedFact, SinkFact,
+    field_sym, local_sym, return_sym, split_top_level, strip_generics, CallFact, EdgeFact,
+    FileFacts, MethodDef, ParamDef, SeedFact, SinkFact,
 };
 use regex::{Regex, RegexBuilder};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -66,7 +66,10 @@ struct SinkOcc {
 }
 
 fn build(p: &str) -> Regex {
-    RegexBuilder::new(p).size_limit(64 << 20).build().unwrap_or_else(|e| panic!("bad regex {p}: {e}"))
+    RegexBuilder::new(p)
+        .size_limit(64 << 20)
+        .build()
+        .unwrap_or_else(|e| panic!("bad regex {p}: {e}"))
 }
 
 impl Engine {
@@ -91,7 +94,9 @@ impl Engine {
             assign_kt: build(r"^\s*(?:val|var)\s+([A-Za-z_]\w*)"),
             params: build(r"\(([^()]*)\)"),
             url: build(r#"https?://[A-Za-z0-9][A-Za-z0-9.\-]*(?::\d+)?[^\s"'<>\\)\],;]*"#),
-            placeholder: build(r"(?i)^(?:your|example|test|dummy|placeholder|changeme|change_me|xxxx|\*+|null|none|true|false|default|sample|insert|enter|todo|secret$|password$|token$)"),
+            placeholder: build(
+                r"(?i)^(?:your|example|test|dummy|placeholder|changeme|change_me|xxxx|\*+|null|none|true|false|default|sample|insert|enter|todo|secret$|password$|token$)",
+            ),
             keylike: build(r"^[a-z0-9]+(?:[_.\-][a-z0-9]+)+$"),
         }
     }
@@ -100,7 +105,13 @@ impl Engine {
         self.rules.len()
     }
 
-    pub fn scan_file(&self, abs: &Path, rel: &str, is_code: bool, per_rule_cap: usize) -> Option<FileResult> {
+    pub fn scan_file(
+        &self,
+        abs: &Path,
+        rel: &str,
+        is_code: bool,
+        per_rule_cap: usize,
+    ) -> Option<FileResult> {
         let bytes = fs::read(abs).ok()?;
         if bytes[..bytes.len().min(8192)].contains(&0) {
             return None;
@@ -124,7 +135,11 @@ impl Engine {
             content[s..e].trim_end_matches(['\n', '\r'])
         };
 
-        let mut res = FileResult { rel: rel.to_string(), loc: starts.len(), ..Default::default() };
+        let mut res = FileResult {
+            rel: rel.to_string(),
+            loc: starts.len(),
+            ..Default::default()
+        };
         if content.contains("http") {
             for m in self.url.find_iter(content).take(400) {
                 res.urls.push(m.as_str().to_string());
@@ -151,8 +166,17 @@ impl Engine {
             if c.r.capture.is_some() {
                 for caps in c.re.captures_iter(content) {
                     let m = caps.get(0).unwrap();
-                    let cap = c.r.capture.and_then(|g| caps.get(g)).map(|x| x.as_str().to_string());
-                    raws.push(Raw { idx, start: m.start(), end: m.end(), line: line_of(m.start()), cap });
+                    let cap =
+                        c.r.capture
+                            .and_then(|g| caps.get(g))
+                            .map(|x| x.as_str().to_string());
+                    raws.push(Raw {
+                        idx,
+                        start: m.start(),
+                        end: m.end(),
+                        line: line_of(m.start()),
+                        cap,
+                    });
                     n += 1;
                     if n >= per_rule_cap * 4 {
                         break;
@@ -160,7 +184,13 @@ impl Engine {
                 }
             } else {
                 for m in c.re.find_iter(content) {
-                    raws.push(Raw { idx, start: m.start(), end: m.end(), line: line_of(m.start()), cap: None });
+                    raws.push(Raw {
+                        idx,
+                        start: m.start(),
+                        end: m.end(),
+                        line: line_of(m.start()),
+                        cap: None,
+                    });
                     n += 1;
                     if n >= per_rule_cap * 4 {
                         break;
@@ -180,7 +210,10 @@ impl Engine {
         raws.retain(|r| {
             let c = &self.rules[r.idx];
             let lt = line_text(r.line).trim_start();
-            if is_code && c.r.kind != Kind::Secret && (lt.starts_with("//") || lt.starts_with('*') || lt.starts_with("/*")) {
+            if is_code
+                && c.r.kind != Kind::Secret
+                && (lt.starts_with("//") || lt.starts_with('*') || lt.starts_with("/*"))
+            {
                 return false;
             }
             if let Some(ex) = &c.excl {
@@ -189,10 +222,17 @@ impl Engine {
                 }
             }
             if c.r.id == "CRYPTO-PBKDF-ITER" {
-                return r.cap.as_deref().and_then(|v| v.parse::<u32>().ok()).map(|v| v < 10000).unwrap_or(false);
+                return r
+                    .cap
+                    .as_deref()
+                    .and_then(|v| v.parse::<u32>().ok())
+                    .map(|v| v < 10000)
+                    .unwrap_or(false);
             }
             if c.r.kind == Kind::Secret && c.r.capture.is_some() {
-                let Some(v) = r.cap.as_deref() else { return false };
+                let Some(v) = r.cap.as_deref() else {
+                    return false;
+                };
                 if self.placeholder.is_match(v) || self.keylike.is_match(v) || v.contains("${") {
                     return false;
                 }
@@ -210,7 +250,11 @@ impl Engine {
             .iter()
             .filter_map(|r| {
                 let c = &self.rules[r.idx];
-                (c.r.kind == Kind::Source).then_some(SrcOcc { line: r.line, rule_id: c.r.id, param_taint: c.r.param_taint })
+                (c.r.kind == Kind::Source).then_some(SrcOcc {
+                    line: r.line,
+                    rule_id: c.r.id,
+                    param_taint: c.r.param_taint,
+                })
             })
             .collect();
         let inline_sources: Vec<(&str, &Regex)> = self
@@ -220,14 +264,25 @@ impl Engine {
             .collect();
         let has_taint_sink = raws.iter().any(|r| self.rules[r.idx].r.taint);
         let mut tainted: BTreeMap<String, String> = BTreeMap::new();
-        let source_lines: HashSet<usize> = raws.iter().filter(|r| self.rules[r.idx].r.kind == Kind::Source).map(|r| r.line).collect();
+        let source_lines: HashSet<usize> = raws
+            .iter()
+            .filter(|r| self.rules[r.idx].r.kind == Kind::Source)
+            .map(|r| r.line)
+            .collect();
         let any_source = !source_lines.is_empty();
         if has_taint_sink && any_source {
-            for r in raws.iter().filter(|r| self.rules[r.idx].r.kind == Kind::Source) {
+            for r in raws
+                .iter()
+                .filter(|r| self.rules[r.idx].r.kind == Kind::Source)
+            {
                 let c = &self.rules[r.idx];
                 let tag = format!("{} @L{}", c.r.id, r.line);
                 if c.r.param_taint {
-                    let text = if c.r.id == "SRC-JSBRIDGE" { line_text(r.line + 1) } else { line_text(r.line) };
+                    let text = if c.r.id == "SRC-JSBRIDGE" {
+                        line_text(r.line + 1)
+                    } else {
+                        line_text(r.line)
+                    };
                     if let Some(p) = self.params.captures(text) {
                         for piece in p[1].split(',') {
                             let piece = piece.trim();
@@ -236,7 +291,11 @@ impl Engine {
                             } else {
                                 piece.rsplit(' ').next().unwrap_or("").to_string()
                             };
-                            if !name.is_empty() && name != "context" && name != "Context" && name.chars().all(|ch| ch.is_alphanumeric() || ch == '_') {
+                            if !name.is_empty()
+                                && name != "context"
+                                && name != "Context"
+                                && name.chars().all(|ch| ch.is_alphanumeric() || ch == '_')
+                            {
                                 tainted.entry(name).or_insert_with(|| tag.clone());
                             }
                         }
@@ -256,7 +315,8 @@ impl Engine {
                             continue;
                         }
                         let rhs = t.split_once('=').map(|x| x.1).unwrap_or("");
-                        if let Some((v, tag)) = tainted.iter().find(|(v, _)| contains_word(rhs, v)) {
+                        if let Some((v, tag)) = tainted.iter().find(|(v, _)| contains_word(rhs, v))
+                        {
                             let via = format!("{} -> {} (L{})", tag, v, ln);
                             tainted.insert(lhs, via);
                         }
@@ -281,13 +341,19 @@ impl Engine {
             let mut conf = match c.r.kind {
                 Kind::Weakness => Confidence::High,
                 Kind::Secret => {
-                    if c.r.capture.is_some() { Confidence::Medium } else { Confidence::High }
+                    if c.r.capture.is_some() {
+                        Confidence::Medium
+                    } else {
+                        Confidence::High
+                    }
                 }
                 _ => Confidence::Medium,
             };
             if c.r.taint {
                 for &si in &self.source_idx {
-                    if si != r.idx && (self.rules[si].re.is_match(span) || self.rules[si].re.is_match(ltxt)) {
+                    if si != r.idx
+                        && (self.rules[si].re.is_match(span) || self.rules[si].re.is_match(ltxt))
+                    {
                         tainted_by = Some(format!("{} (inline)", self.rules[si].r.id));
                         break;
                     }
@@ -325,18 +391,43 @@ impl Engine {
                 (Some(v), Kind::Secret) => Some(redact(v)),
                 (v, _) => v.clone(),
             };
-            let snippet = if c.r.kind == Kind::Secret { redact_line(&snippet, r.cap.as_deref().or(Some(span))) } else { snippet };
+            let snippet = if c.r.kind == Kind::Secret {
+                redact_line(&snippet, r.cap.as_deref().or(Some(span)))
+            } else {
+                snippet
+            };
             if c.r.taint {
                 let inline_source = tainted_by
                     .as_ref()
                     .filter(|t| t.trim_end().ends_with("(inline)"))
                     .cloned();
-                sink_occs.push(SinkOcc { line: r.line, hit_index: res.hits.len(), rule_id: c.r.id.to_string(), inline_source });
+                sink_occs.push(SinkOcc {
+                    line: r.line,
+                    hit_index: res.hits.len(),
+                    rule_id: c.r.id.to_string(),
+                    inline_source,
+                });
             }
-            res.hits.push(Hit { rule: r.idx, file: rel.to_string(), line: r.line, snippet, cap, tainted_by, sanitizer, confidence: conf });
+            res.hits.push(Hit {
+                rule: r.idx,
+                file: rel.to_string(),
+                line: r.line,
+                snippet,
+                cap,
+                tainted_by,
+                sanitizer,
+                confidence: conf,
+            });
         }
         if is_code {
-            res.facts = Some(extract_facts(rel, content, &starts, &source_occs, &sink_occs, &inline_sources));
+            res.facts = Some(extract_facts(
+                rel,
+                content,
+                &starts,
+                &source_occs,
+                &sink_occs,
+                &inline_sources,
+            ));
         }
         Some(res)
     }
@@ -345,7 +436,15 @@ impl Engine {
         if let Some(c) = self.assign_kt.captures(line) {
             return Some(c[1].to_string());
         }
-        self.assign.captures(line).map(|c| c[1].to_string()).filter(|v| !matches!(v.as_str(), "return" | "if" | "else" | "while" | "for" | "new" | "this"))
+        self.assign
+            .captures(line)
+            .map(|c| c[1].to_string())
+            .filter(|v| {
+                !matches!(
+                    v.as_str(),
+                    "return" | "if" | "else" | "while" | "for" | "new" | "this"
+                )
+            })
     }
 }
 
@@ -375,9 +474,20 @@ fn derive_class(rel: &str, content: &str) -> String {
     let pkg = static_re(&RE_PKG, r"(?m)^\s*package\s+([A-Za-z_][\w.]*)")
         .captures(content)
         .map(|c| c[1].to_string());
-    let no_ext = rel.rsplit_once('.').map(|x| x.0).unwrap_or(rel).replace('\\', "/");
+    let no_ext = rel
+        .rsplit_once('.')
+        .map(|x| x.0)
+        .unwrap_or(rel)
+        .replace('\\', "/");
     let mut path_class: Option<String> = None;
-    for marker in ["sources/", "src/main/java/", "src/main/kotlin/", "kotlin/", "java/", "smali/"] {
+    for marker in [
+        "sources/",
+        "src/main/java/",
+        "src/main/kotlin/",
+        "kotlin/",
+        "java/",
+        "smali/",
+    ] {
         if let Some(pos) = no_ext.find(marker) {
             let rest = &no_ext[pos + marker.len()..];
             if !rest.is_empty() {
@@ -498,21 +608,80 @@ fn is_ident_token(s: &str) -> bool {
 fn is_modifier(s: &str) -> bool {
     matches!(
         s,
-        "public" | "private" | "protected" | "static" | "final" | "abstract" | "synchronized" | "native"
-            | "default" | "strictfp" | "transient" | "volatile" | "sealed" | "non-sealed" | "internal"
-            | "open" | "override" | "suspend" | "inline" | "operator" | "infix" | "tailrec" | "external"
-            | "actual" | "expect" | "data" | "inner" | "companion" | "annotation" | "value" | "fun"
-            | "lateinit" | "const"
+        "public"
+            | "private"
+            | "protected"
+            | "static"
+            | "final"
+            | "abstract"
+            | "synchronized"
+            | "native"
+            | "default"
+            | "strictfp"
+            | "transient"
+            | "volatile"
+            | "sealed"
+            | "non-sealed"
+            | "internal"
+            | "open"
+            | "override"
+            | "suspend"
+            | "inline"
+            | "operator"
+            | "infix"
+            | "tailrec"
+            | "external"
+            | "actual"
+            | "expect"
+            | "data"
+            | "inner"
+            | "companion"
+            | "annotation"
+            | "value"
+            | "fun"
+            | "lateinit"
+            | "const"
     )
 }
 
 fn is_call_keyword(s: &str) -> bool {
     matches!(
         s,
-        "if" | "else" | "for" | "while" | "do" | "switch" | "case" | "default" | "try" | "catch" | "finally"
-            | "return" | "new" | "throw" | "throws" | "assert" | "super" | "this" | "class" | "interface"
-            | "enum" | "record" | "package" | "import" | "extends" | "implements" | "instanceof" | "fun"
-            | "when" | "typeof" | "sizeof" | "yield" | "await" | "delete" | "void" | "synchronized"
+        "if" | "else"
+            | "for"
+            | "while"
+            | "do"
+            | "switch"
+            | "case"
+            | "default"
+            | "try"
+            | "catch"
+            | "finally"
+            | "return"
+            | "new"
+            | "throw"
+            | "throws"
+            | "assert"
+            | "super"
+            | "this"
+            | "class"
+            | "interface"
+            | "enum"
+            | "record"
+            | "package"
+            | "import"
+            | "extends"
+            | "implements"
+            | "instanceof"
+            | "fun"
+            | "when"
+            | "typeof"
+            | "sizeof"
+            | "yield"
+            | "await"
+            | "delete"
+            | "void"
+            | "synchronized"
             | "constructor"
     )
 }
@@ -521,13 +690,63 @@ fn is_expr_keyword(s: &str) -> bool {
     is_call_keyword(s)
         || matches!(
             s,
-            "true" | "false" | "null" | "public" | "private" | "protected" | "static" | "final" | "abstract"
-                | "native" | "transient" | "volatile" | "strictfp" | "boolean" | "int" | "long" | "short"
-                | "byte" | "char" | "float" | "double" | "var" | "val" | "object" | "companion" | "data"
-                | "sealed" | "internal" | "open" | "override" | "suspend" | "inline" | "operator" | "infix"
-                | "tailrec" | "external" | "actual" | "expect" | "annotation" | "inner" | "lateinit"
-                | "const" | "as" | "is" | "in" | "out" | "by" | "where" | "reified" | "vararg" | "crossinline"
-                | "noinline" | "break" | "continue" | "goto" | "package" | "import"
+            "true"
+                | "false"
+                | "null"
+                | "public"
+                | "private"
+                | "protected"
+                | "static"
+                | "final"
+                | "abstract"
+                | "native"
+                | "transient"
+                | "volatile"
+                | "strictfp"
+                | "boolean"
+                | "int"
+                | "long"
+                | "short"
+                | "byte"
+                | "char"
+                | "float"
+                | "double"
+                | "var"
+                | "val"
+                | "object"
+                | "companion"
+                | "data"
+                | "sealed"
+                | "internal"
+                | "open"
+                | "override"
+                | "suspend"
+                | "inline"
+                | "operator"
+                | "infix"
+                | "tailrec"
+                | "external"
+                | "actual"
+                | "expect"
+                | "annotation"
+                | "inner"
+                | "lateinit"
+                | "const"
+                | "as"
+                | "is"
+                | "in"
+                | "out"
+                | "by"
+                | "where"
+                | "reified"
+                | "vararg"
+                | "crossinline"
+                | "noinline"
+                | "break"
+                | "continue"
+                | "goto"
+                | "package"
+                | "import"
         )
 }
 
@@ -537,13 +756,65 @@ fn is_expr_keyword(s: &str) -> bool {
 fn is_reserved_ident(s: &str) -> bool {
     matches!(
         s,
-        "public" | "private" | "protected" | "static" | "final" | "abstract" | "native" | "transient"
-            | "volatile" | "synchronized" | "strictfp" | "class" | "interface" | "enum" | "record"
-            | "extends" | "implements" | "return" | "if" | "else" | "for" | "while" | "do" | "switch"
-            | "case" | "default" | "try" | "catch" | "finally" | "throw" | "throws" | "new" | "this"
-            | "super" | "package" | "import" | "void" | "boolean" | "int" | "long" | "short" | "byte"
-            | "char" | "float" | "double" | "true" | "false" | "null" | "fun" | "val" | "var"
-            | "when" | "object" | "in" | "is" | "as" | "typeof" | "instanceof" | "assert"
+        "public"
+            | "private"
+            | "protected"
+            | "static"
+            | "final"
+            | "abstract"
+            | "native"
+            | "transient"
+            | "volatile"
+            | "synchronized"
+            | "strictfp"
+            | "class"
+            | "interface"
+            | "enum"
+            | "record"
+            | "extends"
+            | "implements"
+            | "return"
+            | "if"
+            | "else"
+            | "for"
+            | "while"
+            | "do"
+            | "switch"
+            | "case"
+            | "default"
+            | "try"
+            | "catch"
+            | "finally"
+            | "throw"
+            | "throws"
+            | "new"
+            | "this"
+            | "super"
+            | "package"
+            | "import"
+            | "void"
+            | "boolean"
+            | "int"
+            | "long"
+            | "short"
+            | "byte"
+            | "char"
+            | "float"
+            | "double"
+            | "true"
+            | "false"
+            | "null"
+            | "fun"
+            | "val"
+            | "var"
+            | "when"
+            | "object"
+            | "in"
+            | "is"
+            | "as"
+            | "typeof"
+            | "instanceof"
+            | "assert"
     )
 }
 
@@ -591,8 +862,16 @@ fn simple_type(t: &str) -> Option<String> {
             !w.starts_with('@')
                 && !matches!(
                     *w,
-                    "final" | "vararg" | "noinline" | "crossinline" | "out" | "in" | "suspend" | "public"
-                        | "private" | "protected"
+                    "final"
+                        | "vararg"
+                        | "noinline"
+                        | "crossinline"
+                        | "out"
+                        | "in"
+                        | "suspend"
+                        | "public"
+                        | "private"
+                        | "protected"
                 )
         })
         .collect();
@@ -681,7 +960,11 @@ fn parse_params(params: &str, kotlin: bool) -> Vec<ParamDef> {
         }
         out.push(ParamDef {
             name: name.to_string(),
-            ty: if start > 0 { simple_type(&q[..start]) } else { None },
+            ty: if start > 0 {
+                simple_type(&q[..start])
+            } else {
+                None
+            },
         });
     }
     out
@@ -798,7 +1081,11 @@ fn parse_method_header(s: &str, class_simple: &str) -> Option<Header> {
     }
     let close = find_matching_paren(t, open)?;
     Some(Header {
-        name: if is_ctor { "<init>".to_string() } else { name.to_string() },
+        name: if is_ctor {
+            "<init>".to_string()
+        } else {
+            name.to_string()
+        },
         params: parse_params(&t[open + 1..close], false),
         is_ctor,
         close_paren: close + base,
@@ -811,31 +1098,67 @@ fn looks_like_method_start(s: &str, class_simple: &str) -> bool {
     if t.is_empty() || t.starts_with("//") || t.starts_with('*') {
         return false;
     }
-    let first = t.split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$')).next().unwrap_or("");
+    let first = t
+        .split(|c: char| !(c.is_alphanumeric() || c == '_' || c == '$'))
+        .next()
+        .unwrap_or("");
     if matches!(
         first,
-        "package" | "import" | "class" | "interface" | "enum" | "record" | "object" | "return" | "if" | "for"
-            | "while" | "switch" | "catch" | "try" | "throw" | "else" | "new" | "do" | "case" | "assert"
-            | "break" | "continue" | "extends" | "implements"
+        "package"
+            | "import"
+            | "class"
+            | "interface"
+            | "enum"
+            | "record"
+            | "object"
+            | "return"
+            | "if"
+            | "for"
+            | "while"
+            | "switch"
+            | "catch"
+            | "try"
+            | "throw"
+            | "else"
+            | "new"
+            | "do"
+            | "case"
+            | "assert"
+            | "break"
+            | "continue"
+            | "extends"
+            | "implements"
     ) {
         return false;
     }
     if find_keyword(t, "fun").is_some() || find_keyword(t, "constructor").is_some() {
         return true;
     }
-    let Some(open) = t.find('(') else { return false };
+    let Some(open) = t.find('(') else {
+        return false;
+    };
     let prefix = &t[..open];
     if prefix.contains('=') || prefix.contains("->") || prefix.contains("::") {
         return false;
     }
-    let tokens: Vec<&str> = prefix.split_whitespace().filter(|w| !w.starts_with('@')).collect();
-    let Some(name) = tokens.last() else { return false };
+    let tokens: Vec<&str> = prefix
+        .split_whitespace()
+        .filter(|w| !w.starts_with('@'))
+        .collect();
+    let Some(name) = tokens.last() else {
+        return false;
+    };
     if !is_ident_token(name) || is_reserved_ident(name) {
         return false;
     }
     let non_mod: Vec<&str> = tokens.iter().copied().filter(|w| !is_modifier(w)).collect();
     if non_mod.len() <= 1 {
-        return *name == class_simple || name.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false);
+        return *name == class_simple
+            || name
+                .chars()
+                .next()
+                .map(|c| c.is_ascii_uppercase())
+                .unwrap_or(false);
     }
     true
 }
@@ -879,7 +1202,9 @@ fn parse_methods_fields(
             let joined = format!("{ptxt} {}", trimmed.trim());
             pending_start_line = pln;
             if joined.matches('(').count() <= joined.matches(')').count()
-                && (joined.contains('{') || joined.trim_end().ends_with(';') || joined.contains("= "))
+                && (joined.contains('{')
+                    || joined.trim_end().ends_with(';')
+                    || joined.contains("= "))
             {
                 text_to_parse = Some((joined, pln, pdepth));
             } else if ln - pln < 5 {
@@ -887,9 +1212,14 @@ fn parse_methods_fields(
             } else {
                 text_to_parse = Some((joined, pln, pdepth));
             }
-        } else if active.is_none() && before_depth <= 2 && looks_like_method_start(trimmed, &class_simple) {
+        } else if active.is_none()
+            && before_depth <= 2
+            && looks_like_method_start(trimmed, &class_simple)
+        {
             let balanced = trimmed.matches('(').count() <= trimmed.matches(')').count();
-            let has_marker = trimmed.contains('{') || trimmed.trim_end().ends_with(';') || trimmed.contains("= ");
+            let has_marker = trimmed.contains('{')
+                || trimmed.trim_end().ends_with(';')
+                || trimmed.contains("= ");
             if balanced && has_marker {
                 text_to_parse = Some((trimmed.to_string(), ln, before_depth));
             } else {
@@ -903,7 +1233,9 @@ fn parse_methods_fields(
                 let suffix_t = suffix.trim_start();
                 let is_block = suffix.contains('{');
                 let is_expr = !is_block && h.kotlin && find_assignment(suffix).is_some();
-                let is_abstract = !is_block && !is_expr && (sig.trim_end().ends_with(';') || suffix_t.starts_with(';'));
+                let is_abstract = !is_block
+                    && !is_expr
+                    && (sig.trim_end().ends_with(';') || suffix_t.starts_with(';'));
                 if is_block || is_expr || is_abstract {
                     let (body_start, body_end) = if is_block {
                         let brace_in_line = raw.rfind('{').unwrap_or(0);
@@ -950,9 +1282,15 @@ fn parse_methods_fields(
             }
         }
 
-        if active.is_none() && before_depth <= 1 && !looks_like_method_start(trimmed, &class_simple) && !trimmed.is_empty() {
+        if active.is_none()
+            && before_depth <= 1
+            && !looks_like_method_start(trimmed, &class_simple)
+            && !trimmed.is_empty()
+        {
             if let Some(c) = re_jf.captures(trimmed) {
-                fields.entry(c[2].to_string()).or_insert_with(|| simple_type(&c[1]));
+                fields
+                    .entry(c[2].to_string())
+                    .or_insert_with(|| simple_type(&c[1]));
             } else if let Some(c) = re_kf.captures(trimmed) {
                 fields
                     .entry(c[1].to_string())
@@ -998,7 +1336,8 @@ fn populate_var_types(content: &str, starts: &[usize], methods: &mut [MethodDef]
             }
         }
         let start = line_of_off(starts, m.body_start).max(m.start_line);
-        let end = line_of_off(starts, m.body_end.saturating_sub(1).max(m.body_start)).min(starts.len());
+        let end =
+            line_of_off(starts, m.body_end.saturating_sub(1).max(m.body_start)).min(starts.len());
         for ln in start..=end {
             let raw = line_text_for(content, starts, ln);
             let line = strip_line_comment(raw);
@@ -1042,7 +1381,14 @@ fn find_assignment(s: &str) -> Option<(usize, usize)> {
         if c == b'=' {
             let prev = if i > 0 { b[i - 1] } else { 0 };
             let next = if i + 1 < b.len() { b[i + 1] } else { 0 };
-            if next == b'=' || prev == b'=' || prev == b'!' || prev == b'<' || prev == b'>' || next == b'>' || prev == b':' {
+            if next == b'='
+                || prev == b'='
+                || prev == b'!'
+                || prev == b'<'
+                || prev == b'>'
+                || next == b'>'
+                || prev == b':'
+            {
                 i += 1;
                 continue;
             }
@@ -1074,13 +1420,25 @@ fn resolve_ident(word: &str, mi: usize, m: &MethodDef, facts: &FileFacts) -> Opt
     if is_expr_keyword(word) {
         return None;
     }
-    if word.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
+    if word
+        .chars()
+        .next()
+        .map(|c| c.is_ascii_uppercase())
+        .unwrap_or(false)
+    {
         return None;
     }
     Some(local_sym(&facts.file, mi, word))
 }
 
-fn resolve_field_access(expr: &str, ident_start: usize, word: &str, _mi: usize, m: &MethodDef, facts: &FileFacts) -> Option<String> {
+fn resolve_field_access(
+    expr: &str,
+    ident_start: usize,
+    word: &str,
+    _mi: usize,
+    m: &MethodDef,
+    facts: &FileFacts,
+) -> Option<String> {
     // Parse the identifier/dot chain immediately before `.<word>`.
     let b = expr.as_bytes();
     let mut i = ident_start;
@@ -1122,12 +1480,22 @@ fn resolve_field_access(expr: &str, ident_start: usize, word: &str, _mi: usize, 
     if let Some(Some(t)) = facts.fields.get(chain) {
         return Some(field_sym(t, word));
     }
-    if chain.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
+    if chain
+        .chars()
+        .next()
+        .map(|c| c.is_ascii_uppercase())
+        .unwrap_or(false)
+    {
         return Some(field_sym(chain, word));
     }
     if let Some(pos) = chain.rfind('.') {
         let last = &chain[pos + 1..];
-        if last.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
+        if last
+            .chars()
+            .next()
+            .map(|c| c.is_ascii_uppercase())
+            .unwrap_or(false)
+        {
             return Some(field_sym(last, word));
         }
         if let Some(t) = m.var_types.get(last) {
@@ -1223,7 +1591,8 @@ fn add_line_edges(
         return;
     }
     if let Some(rest) = line.strip_prefix("return") {
-        if rest.is_empty() || rest.starts_with(|c: char| c.is_whitespace() || c == '(' || c == ';') {
+        if rest.is_empty() || rest.starts_with(|c: char| c.is_whitespace() || c == '(' || c == ';')
+        {
             let rhs = rest.trim_start().trim_end_matches(';');
             let syms = extract_expr_syms(rhs, mi, m, facts);
             if !syms.is_empty() {
@@ -1237,7 +1606,9 @@ fn add_line_edges(
             }
         }
     }
-    let Some((pos, op_len)) = find_assignment(line) else { return };
+    let Some((pos, op_len)) = find_assignment(line) else {
+        return;
+    };
     let lhs_txt = line[..pos].trim();
     let rhs_txt = line[(pos + op_len).min(line.len())..].trim();
     if lhs_txt.is_empty() || rhs_txt.is_empty() || lhs_txt.contains('(') || lhs_txt.contains('?') {
@@ -1249,8 +1620,17 @@ fn add_line_edges(
         return;
     }
     let has_field = lhs_syms.iter().any(|s| s.starts_with("@F:"));
-    let desc = if has_field { Some(format!("store @{}:L{}", facts.file, ln)) } else { None };
-    edges.push(EdgeFact { from: rhs_syms, to: lhs_syms, desc, to_file: None });
+    let desc = if has_field {
+        Some(format!("store @{}:L{}", facts.file, ln))
+    } else {
+        None
+    };
+    edges.push(EdgeFact {
+        from: rhs_syms,
+        to: lhs_syms,
+        desc,
+        to_file: None,
+    });
 }
 
 #[derive(Clone, Debug)]
@@ -1308,7 +1688,13 @@ fn lex_code(s: &str) -> Vec<Tok> {
             while i < b.len() && is_ident_part(b[i]) {
                 i += 1;
             }
-            out.push(Tok { text: s[start..i].to_string(), start, end: i, ident: true, punct: None });
+            out.push(Tok {
+                text: s[start..i].to_string(),
+                start,
+                end: i,
+                ident: true,
+                punct: None,
+            });
             continue;
         }
         if c.is_ascii_digit() {
@@ -1317,10 +1703,22 @@ fn lex_code(s: &str) -> Vec<Tok> {
             while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'.' || b[i] == b'_') {
                 i += 1;
             }
-            out.push(Tok { text: s[start..i].to_string(), start, end: i, ident: false, punct: None });
+            out.push(Tok {
+                text: s[start..i].to_string(),
+                start,
+                end: i,
+                ident: false,
+                punct: None,
+            });
             continue;
         }
-        out.push(Tok { text: (c as char).to_string(), start: i, end: i + 1, ident: false, punct: Some(c as char) });
+        out.push(Tok {
+            text: (c as char).to_string(),
+            start: i,
+            end: i + 1,
+            ident: false,
+            punct: Some(c as char),
+        });
         i += 1;
     }
     out
@@ -1343,14 +1741,24 @@ fn resolve_receiver_type(receiver: &str, m: &MethodDef, facts: &FileFacts) -> Op
     }
     if let Some(pos) = receiver.rfind('.') {
         let last = &receiver[pos + 1..];
-        if last.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
+        if last
+            .chars()
+            .next()
+            .map(|c| c.is_ascii_uppercase())
+            .unwrap_or(false)
+        {
             return Some(last.to_string());
         }
         if let Some(t) = m.var_types.get(last) {
             return Some(t.clone());
         }
     }
-    if receiver.chars().next().map(|c| c.is_ascii_uppercase()).unwrap_or(false) {
+    if receiver
+        .chars()
+        .next()
+        .map(|c| c.is_ascii_uppercase())
+        .unwrap_or(false)
+    {
         return Some(receiver.to_string());
     }
     None
@@ -1367,9 +1775,19 @@ fn reflection_target(window: &str, callee: &str) -> Option<(Option<String>, Stri
         .captures_iter(window)
         .last()
         .map(|c| c[1].to_string())
-        .or_else(|| re_cls.captures_iter(window).last().map(|c| c[1].to_string()));
+        .or_else(|| {
+            re_cls
+                .captures_iter(window)
+                .last()
+                .map(|c| c[1].to_string())
+        });
     if callee == "invoke" {
-        let name = re_m.captures_iter(window).last()?.get(1)?.as_str().to_string();
+        let name = re_m
+            .captures_iter(window)
+            .last()?
+            .get(1)?
+            .as_str()
+            .to_string();
         Some((class_hint, name))
     } else if callee == "newInstance" {
         Some((class_hint, "<init>".to_string()))
@@ -1419,8 +1837,23 @@ fn extract_calls(
                     let open_idx = j;
                     if let Some(close_idx) = find_close_paren_tok(&toks, open_idx) {
                         emit_call(
-                            body, body_start, &toks, i, open_idx, close_idx, &cname, true, None, Some(cname.clone()),
-                            mi, m, facts, starts, inline_sources, calls, edges,
+                            body,
+                            body_start,
+                            &toks,
+                            i,
+                            open_idx,
+                            close_idx,
+                            &cname,
+                            true,
+                            None,
+                            Some(cname.clone()),
+                            mi,
+                            m,
+                            facts,
+                            starts,
+                            inline_sources,
+                            calls,
+                            edges,
                         );
                     }
                     i = open_idx;
@@ -1436,10 +1869,18 @@ fn extract_calls(
             let callee = toks[i].text.clone();
             let mut receiver: Option<String> = None;
             let mut start_tok = i;
-            if i >= 2 && toks[i - 1].punct == Some('.') && toks[i - 2].ident && !is_call_keyword(&toks[i - 2].text) {
+            if i >= 2
+                && toks[i - 1].punct == Some('.')
+                && toks[i - 2].ident
+                && !is_call_keyword(&toks[i - 2].text)
+            {
                 let mut parts = vec![toks[i - 2].text.clone()];
                 let mut k = i - 2;
-                while k >= 2 && toks[k - 1].punct == Some('.') && toks[k - 2].ident && !is_call_keyword(&toks[k - 2].text) {
+                while k >= 2
+                    && toks[k - 1].punct == Some('.')
+                    && toks[k - 2].ident
+                    && !is_call_keyword(&toks[k - 2].text)
+                {
                     parts.push(toks[k - 2].text.clone());
                     k -= 2;
                 }
@@ -1449,10 +1890,27 @@ fn extract_calls(
             }
             let open_idx = i + 1;
             if let Some(close_idx) = find_close_paren_tok(&toks, open_idx) {
-                let rtype = receiver.as_deref().and_then(|r| resolve_receiver_type(r, m, facts));
+                let rtype = receiver
+                    .as_deref()
+                    .and_then(|r| resolve_receiver_type(r, m, facts));
                 emit_call(
-                    body, body_start, &toks, start_tok, open_idx, close_idx, &callee, false, receiver, rtype,
-                    mi, m, facts, starts, inline_sources, calls, edges,
+                    body,
+                    body_start,
+                    &toks,
+                    start_tok,
+                    open_idx,
+                    close_idx,
+                    &callee,
+                    false,
+                    receiver,
+                    rtype,
+                    mi,
+                    m,
+                    facts,
+                    starts,
+                    inline_sources,
+                    calls,
+                    edges,
                 );
             }
         }
@@ -1516,8 +1974,18 @@ fn emit_call(
     if let Some(r) = &receiver {
         let mutates = matches!(
             callee,
-            "append" | "add" | "addAll" | "put" | "putAll" | "insert" | "push" | "offer" | "concat" | "replace"
-                | "addFirst" | "addLast"
+            "append"
+                | "add"
+                | "addAll"
+                | "put"
+                | "putAll"
+                | "insert"
+                | "push"
+                | "offer"
+                | "concat"
+                | "replace"
+                | "addFirst"
+                | "addLast"
         );
         if mutates {
             let all_args: Vec<String> = args_syms.iter().flatten().cloned().collect();
@@ -1536,11 +2004,16 @@ fn emit_call(
 
     // Statement prefix -> assignment target / return value.
     let before_body = &body[..toks[start_tok].start];
-    let stmt_start = before_body.rfind([';', '{', '}', '\n']).map(|p| p + 1).unwrap_or(0);
+    let stmt_start = before_body
+        .rfind([';', '{', '}', '\n'])
+        .map(|p| p + 1)
+        .unwrap_or(0);
     let stmt_prefix = &before_body[stmt_start..];
     let mut lhs: Vec<String> = Vec::new();
     if let Some(trimmed_prefix) = stmt_prefix.trim_start().strip_prefix("return") {
-        if trimmed_prefix.is_empty() || trimmed_prefix.starts_with(|c: char| c.is_whitespace() || c == '(') {
+        if trimmed_prefix.is_empty()
+            || trimmed_prefix.starts_with(|c: char| c.is_whitespace() || c == '(')
+        {
             lhs.push(return_sym(&facts.file, mi));
         }
     } else if let Some((pos, _)) = find_assignment(stmt_prefix) {
@@ -1599,7 +2072,11 @@ fn statement_from_line(content: &str, starts: &[usize], line: usize) -> String {
             }
         }
         let balanced = paren <= 0 && bracket <= 0 && brace <= 0;
-        if balanced && (t.contains(';') || t.ends_with('}') || !t.ends_with(['(', ',', '+', '&', '|', '.', '='])) {
+        if balanced
+            && (t.contains(';')
+                || t.ends_with('}')
+                || !t.ends_with(['(', ',', '+', '&', '|', '.', '=']))
+        {
             break;
         }
     }
@@ -1655,7 +2132,17 @@ fn extract_facts(
             add_line_edges(slice, ln, mi, &m, &facts, &mut edges);
         }
         if be > bs {
-            extract_calls(&content[bs..be], bs, mi, &m, &facts, starts, inline_sources, &mut calls, &mut edges);
+            extract_calls(
+                &content[bs..be],
+                bs,
+                mi,
+                &m,
+                &facts,
+                starts,
+                inline_sources,
+                &mut calls,
+                &mut edges,
+            );
         }
     }
     facts.edges = edges;
@@ -1672,28 +2159,49 @@ fn extract_facts(
                     seeds.push(SeedFact {
                         sym: local_sym(rel, mi, &p.name),
                         tag: tag.clone(),
-                        via: Some(format!("entry parameter '{}' @{}:L{}", p.name, rel, so.line)),
+                        via: Some(format!(
+                            "entry parameter '{}' @{}:L{}",
+                            p.name, rel, so.line
+                        )),
                     });
                 }
             }
             continue;
         }
-        let Some(mi) = method_at_line(&facts.methods, so.line) else { continue };
+        let Some(mi) = method_at_line(&facts.methods, so.line) else {
+            continue;
+        };
         let m = &facts.methods[mi];
         let line = strip_line_comment(line_text_for(content, starts, so.line)).trim();
         if let Some(rest) = line.strip_prefix("return") {
-            if rest.is_empty() || rest.starts_with(|c: char| c.is_whitespace() || c == '(' || c == ';') {
-                seeds.push(SeedFact { sym: return_sym(rel, mi), tag: tag.clone(), via: None });
+            if rest.is_empty()
+                || rest.starts_with(|c: char| c.is_whitespace() || c == '(' || c == ';')
+            {
+                seeds.push(SeedFact {
+                    sym: return_sym(rel, mi),
+                    tag: tag.clone(),
+                    via: None,
+                });
             }
         } else if m.expr_body {
-            seeds.push(SeedFact { sym: return_sym(rel, mi), tag: tag.clone(), via: None });
+            seeds.push(SeedFact {
+                sym: return_sym(rel, mi),
+                tag: tag.clone(),
+                via: None,
+            });
         }
         if let Some((pos, _)) = find_assignment(line) {
             let lhs_txt = line[..pos].trim();
             if !lhs_txt.is_empty() && !lhs_txt.contains('(') {
                 for sym in extract_expr_syms(lhs_txt, mi, m, &facts) {
-                    let via = sym.starts_with("@F:").then(|| format!("store {lhs_txt} @{}:L{}", rel, so.line));
-                    seeds.push(SeedFact { sym, tag: tag.clone(), via });
+                    let via = sym
+                        .starts_with("@F:")
+                        .then(|| format!("store {lhs_txt} @{}:L{}", rel, so.line));
+                    seeds.push(SeedFact {
+                        sym,
+                        tag: tag.clone(),
+                        via,
+                    });
                 }
             }
         }
@@ -1734,7 +2242,12 @@ pub fn shannon(s: &str) -> f64 {
         *freq.entry(c).or_default() += 1;
     }
     let n = s.chars().count() as f64;
-    freq.values().map(|&c| { let p = c as f64 / n; -p * p.log2() }).sum()
+    freq.values()
+        .map(|&c| {
+            let p = c as f64 / n;
+            -p * p.log2()
+        })
+        .sum()
 }
 
 pub fn contains_word(hay: &str, word: &str) -> bool {
@@ -1744,7 +2257,11 @@ pub fn contains_word(hay: &str, word: &str) -> bool {
     let ident = |c: char| c.is_alphanumeric() || c == '_' || c == '$';
     hay.match_indices(word).any(|(i, _)| {
         let before = hay[..i].chars().next_back().map(ident).unwrap_or(false);
-        let after = hay[i + word.len()..].chars().next().map(ident).unwrap_or(false);
+        let after = hay[i + word.len()..]
+            .chars()
+            .next()
+            .map(ident)
+            .unwrap_or(false);
         !before && !after
     })
 }
@@ -1780,7 +2297,12 @@ mod tests {
             .unwrap_or_else(|| panic!("needle {needle:?} not found"))
     }
 
-    fn make_result(rel: &str, content: &str, sources: &[(usize, &str)], sinks: &[(usize, &str)]) -> FileResult {
+    fn make_result(
+        rel: &str,
+        content: &str,
+        sources: &[(usize, &str)],
+        sinks: &[(usize, &str)],
+    ) -> FileResult {
         let mut starts = vec![0usize];
         for (i, b) in content.bytes().enumerate() {
             if b == b'\n' {
@@ -1789,7 +2311,11 @@ mod tests {
         }
         let src = sources
             .iter()
-            .map(|&(line, id)| SrcOcc { line, rule_id: id, param_taint: false })
+            .map(|&(line, id)| SrcOcc {
+                line,
+                rule_id: id,
+                param_taint: false,
+            })
             .collect::<Vec<_>>();
         let mut hits = Vec::new();
         let mut sink_occs = Vec::new();
@@ -1891,7 +2417,10 @@ public class SinkUtil {
             make_result(
                 "SourceUtil.java",
                 source_util,
-                &[(line_with(source_util, "getStringExtra(\"returned\")"), "SRC-INTENT-EXTRA")],
+                &[(
+                    line_with(source_util, "getStringExtra(\"returned\")"),
+                    "SRC-INTENT-EXTRA",
+                )],
                 &[],
             ),
             make_result(
@@ -1903,9 +2432,15 @@ public class SinkUtil {
         ];
 
         let out = propagate(&mut files);
-        for expected in ["SQL-RAW @Helper.java", "SQL-RAW @Holder.java", "WV-LOADDATA @SinkUtil.java"] {
+        for expected in [
+            "SQL-RAW @Helper.java",
+            "SQL-RAW @Holder.java",
+            "WV-LOADDATA @SinkUtil.java",
+        ] {
             assert!(
-                out.flows.iter().any(|f| f.cross_file && f.sink.starts_with(expected)),
+                out.flows
+                    .iter()
+                    .any(|f| f.cross_file && f.sink.starts_with(expected)),
                 "missing cross-file flow to {expected}: {:#?}",
                 out.flows
             );
@@ -1913,7 +2448,10 @@ public class SinkUtil {
         // Field stored from a source must taint the sink in the declaring class.
         assert!(files[1].hits[0].tainted_by.is_some());
         // Call graph is available for transitive attack-path expansion.
-        let from_main = out.call_graph.get("MainActivity.java").expect("main call graph");
+        let from_main = out
+            .call_graph
+            .get("MainActivity.java")
+            .expect("main call graph");
         assert!(from_main.contains("Helper.java"));
         assert!(from_main.contains("Holder.java"));
         assert!(from_main.contains("SinkUtil.java"));
@@ -1958,7 +2496,10 @@ object KtSink {
             make_result(
                 "KtUtil.kt",
                 kt_util,
-                &[(line_with(kt_util, "getStringExtra(\"kt\")"), "SRC-INTENT-EXTRA")],
+                &[(
+                    line_with(kt_util, "getStringExtra(\"kt\")"),
+                    "SRC-INTENT-EXTRA",
+                )],
                 &[(line_with(kt_util, "rawQuery("), "SQL-RAW")],
             ),
             make_result(
@@ -1971,12 +2512,16 @@ object KtSink {
 
         let out = propagate(&mut files);
         assert!(
-            out.flows.iter().any(|f| f.sink.starts_with("SQL-RAW @KtUtil.kt") && f.cross_file),
+            out.flows
+                .iter()
+                .any(|f| f.sink.starts_with("SQL-RAW @KtUtil.kt") && f.cross_file),
             "multiline Kotlin sink missing: {:#?}",
             out.flows
         );
         assert!(
-            out.flows.iter().any(|f| f.sink.starts_with("WV-LOADDATA @KtSink.kt") && f.cross_file),
+            out.flows
+                .iter()
+                .any(|f| f.sink.starts_with("WV-LOADDATA @KtSink.kt") && f.cross_file),
             "Kotlin expression-body return missing: {:#?}",
             out.flows
         );

@@ -1,0 +1,1691 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Application is debuggable [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "MF-DEBUGGABLE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 148
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported ContentProvider owasp.sat.agoat.ContentProviderActivity with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/xml/network_security_config.xml"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "network-security-config trusts user-installed CAs [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "NSC-USER-CA"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/CloudServicesActivity.java"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "AWS access key id [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "SEC-AWS"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 116
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SQLiteQueryBuilder.appendWhere [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "SRC-DEEPLINK (inline)"
+          },
+          "ruleId": "SQL-APPENDWHERE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 169
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ContentProvider selection concatenated [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-PROVIDER-QUERY-CONCAT"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 201
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ContentProvider selection concatenated [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-PROVIDER-QUERY-CONCAT"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java"
+                },
+                "region": {
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Universal / file-URL cross-origin access in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "WV-UNIVERSAL-FILE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Universal / file-URL cross-origin access in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "WV-UNIVERSAL-FILE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/CloudServicesActivity.java"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Sensitive-looking data logged [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "LOG-SENSITIVE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Backups enabled: allowBackup=true [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-BACKUP"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 94
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported receiver owasp.sat.agoat.ShowDataReceiver with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 123
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported service owasp.sat.agoat.DownloadInvoiceService with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/xml/network_security_config.xml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "network-security-config permits cleartext globally [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "NSC-CLEARTEXT"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InsecureStorageSDCardActivity.java"
+                },
+                "region": {
+                  "startLine": 53
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "File stream on dynamic path [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": "fw <= SRC-EXT-STORAGE @L49 -> userinfo (L53)"
+          },
+          "ruleId": "PATH-STREAM"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/google/zxing/qrcode/encoder/Encoder.java"
+                },
+                "region": {
+                  "startLine": 287
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/CloudServicesActivity.java"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/CloudServicesActivity.java"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InsecureLoggingActivity.java"
+                },
+                "region": {
+                  "startLine": 41
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InsecureStorageSQLiteActivity.java"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InsecureStorageSharedPrefs1Activity.java"
+                },
+                "region": {
+                  "startLine": 100
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/SQLinjectionActivity.java"
+                },
+                "region": {
+                  "startLine": 44
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InsecureStorageSharedPrefs.java"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Sensitive key written to SharedPreferences [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "STORE-PREFS-SENSITIVE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "WebView file access enabled [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "WV-FILE-ACCESS"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java"
+                },
+                "region": {
+                  "startLine": 39
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "WebView file access enabled [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "WV-FILE-ACCESS"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(app-wide)"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "BiometricPrompt used without a Keystore-bound CryptoObject [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "AUTH-BIOMETRIC-NO-CRYPTO"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 80
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 81
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 82
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 83
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ContentProviderActivity.java"
+                },
+                "region": {
+                  "startLine": 84
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported provider owasp.sat.agoat.ContentProviderActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/AccessControlIssue1Activity.java"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MD5 / SHA-1 digest [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "CRYPTO-WEAK-HASH"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 82
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported activity owasp.sat.agoat.AccessControl1ViewActivity with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "minSdkVersion 19 supports legacy Android [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-MIN-SDK-OLD"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: READ_EXTERNAL_STORAGE [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: WRITE_EXTERNAL_STORAGE [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/ClipboardActivity.java"
+                },
+                "region": {
+                  "startLine": 51
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Data placed on clipboard [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "STORE-CLIPBOARD-SET"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/TrafficActivity.java"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cleartext http:// URL [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "TLS-HTTP-URL"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "JavaScript enabled in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "WV-JS-ENABLED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/QRCodeXSSActivity.java"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "JavaScript enabled in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "WV-JS-ENABLED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/owasp/sat/agoat/XSSActivity.java"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "JavaScript enabled in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "WV-JS-ENABLED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 50
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Launcher activity owasp.sat.agoat.SplashActivity (exported by design) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 166
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported receiver androidx.profileinstaller.ProfileInstallReceiver (protected by permission) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "extractNativeLibs=true (native libs written to disk) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXTRACT-NATIVE"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: CAMERA [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: USE_BIOMETRIC [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: USE_FINGERPRINT [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(app-wide)"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "RES-NO-FLAG-SECURE"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(app-wide)"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Code appears unobfuscated (R8/ProGuard shrinking not evident) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "RES-NO-OBFUSCATION"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "droidsweep",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Biometric success is only an event the app reacts to; if no Keystore key requires user authentication, hooking the callback bypasses it."
+              },
+              "help": {
+                "text": "Bind secrets to a Keystore key with setUserAuthenticationRequired(true) and pass a CryptoObject to authenticate()."
+              },
+              "id": "AUTH-BIOMETRIC-NO-CRYPTO",
+              "name": "AUTH-BIOMETRIC-NO-CRYPTO",
+              "properties": {
+                "category": "Authentication",
+                "cwe": "CWE-287",
+                "masvs": "MASVS-AUTH"
+              },
+              "shortDescription": {
+                "text": "BiometricPrompt used without a Keystore-bound CryptoObject"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Weak digest; harmless for checksums, serious if used for passwords, signatures or integrity."
+              },
+              "help": {
+                "text": "Use SHA-256+ (and a KDF such as PBKDF2/Argon2 for passwords)."
+              },
+              "id": "CRYPTO-WEAK-HASH",
+              "name": "CRYPTO-WEAK-HASH",
+              "properties": {
+                "category": "Cryptography",
+                "cwe": "CWE-328",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "MD5 / SHA-1 digest"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Logs are readable by anyone with ADB (and by other apps on old Android). Variables named like secrets are written to logcat."
+              },
+              "help": {
+                "text": "Remove logging of secrets; strip logs in release with R8 (-assumenosideeffects)."
+              },
+              "id": "LOG-SENSITIVE",
+              "name": "LOG-SENSITIVE",
+              "properties": {
+                "category": "Logging",
+                "cwe": "CWE-532",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Sensitive-looking data logged"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "App data (databases, shared_prefs, files) can be extracted with adb backup / device transfer."
+              },
+              "help": {
+                "text": "Set allowBackup=false or add fullBackupContent/dataExtractionRules excluding sensitive files."
+              },
+              "id": "MF-BACKUP",
+              "name": "MF-BACKUP",
+              "properties": {
+                "category": "Backup",
+                "cwe": "CWE-530",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Backups enabled: allowBackup=true"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "android:debuggable=true lets anyone with ADB attach a debugger, run-as into the sandbox and read all app data."
+              },
+              "help": {
+                "text": "Remove android:debuggable from release builds."
+              },
+              "id": "MF-DEBUGGABLE",
+              "name": "MF-DEBUGGABLE",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-489",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Application is debuggable"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Any app on the device can invoke this provider. Treat every Intent extra, URI and Binder call it handles as attacker-controlled."
+              },
+              "help": {
+                "text": "Set android:exported=\"false\" unless external access is required; otherwise protect with a signature-level permission and validate all inputs."
+              },
+              "id": "MF-EXPORTED",
+              "name": "MF-EXPORTED",
+              "properties": {
+                "category": "Component Exposure",
+                "cwe": "CWE-926",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Exported ContentProvider owasp.sat.agoat.ContentProviderActivity with no permission"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "extractNativeLibs=true (native libs written to disk)"
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "MF-EXTRACT-NATIVE",
+              "name": "MF-EXTRACT-NATIVE",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-489",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "extractNativeLibs=true (native libs written to disk)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Legacy releases lack newer protections (user-CA restrictions API 24, scoped storage, background limits) and run on devices with unpatched OS bugs."
+              },
+              "help": {
+                "text": "Raise minSdkVersion if the install base allows."
+              },
+              "id": "MF-MIN-SDK-OLD",
+              "name": "MF-MIN-SDK-OLD",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-1104",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "minSdkVersion 19 supports legacy Android"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Shared storage is readable/writable by other apps on older Android."
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "MF-PERM-DANGEROUS",
+              "name": "MF-PERM-DANGEROUS",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-250",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Dangerous permission requested: READ_EXTERNAL_STORAGE"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "network-security-config permits cleartext globally"
+              },
+              "help": {
+                "text": "Disable cleartext or limit it to development hosts."
+              },
+              "id": "NSC-CLEARTEXT",
+              "name": "NSC-CLEARTEXT",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "network-security-config permits cleartext globally"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "User-installed certificate authorities are trusted: any user (or malware with consent) can MITM TLS."
+              },
+              "help": {
+                "text": "Remove src=\"user\" from release trust anchors."
+              },
+              "id": "NSC-USER-CA",
+              "name": "NSC-USER-CA",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "network-security-config trusts user-installed CAs"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "File stream on dynamic path"
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "PATH-STREAM",
+              "name": "PATH-STREAM",
+              "properties": {
+                "category": "Path Traversal",
+                "cwe": "CWE-22",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "File stream on dynamic path"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents)"
+              },
+              "help": {
+                "text": "Set FLAG_SECURE on screens showing credentials, tokens or financial data."
+              },
+              "id": "RES-NO-FLAG-SECURE",
+              "name": "RES-NO-FLAG-SECURE",
+              "properties": {
+                "category": "Resilience",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-RESILIENCE"
+              },
+              "shortDescription": {
+                "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Code appears unobfuscated (R8/ProGuard shrinking not evident)"
+              },
+              "help": {
+                "text": "Enable R8 minify + obfuscation for release builds (raises effort, does not replace server-side checks)."
+              },
+              "id": "RES-NO-OBFUSCATION",
+              "name": "RES-NO-OBFUSCATION",
+              "properties": {
+                "category": "Resilience",
+                "cwe": "CWE-656",
+                "masvs": "MASVS-RESILIENCE"
+              },
+              "shortDescription": {
+                "text": "Code appears unobfuscated (R8/ProGuard shrinking not evident)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "AWS access key id"
+              },
+              "help": {
+                "text": "Rotate the key; use Cognito / STS temporary credentials."
+              },
+              "id": "SEC-AWS",
+              "name": "SEC-AWS",
+              "properties": {
+                "category": "Hardcoded Secrets",
+                "cwe": "CWE-798",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "AWS access key id"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "SQLiteQueryBuilder.appendWhere"
+              },
+              "help": {
+                "text": "Use appendWhereEscapeString or placeholders; call setStrict(true)."
+              },
+              "id": "SQL-APPENDWHERE",
+              "name": "SQL-APPENDWHERE",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "SQLiteQueryBuilder.appendWhere"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "String-concatenated SQL statement"
+              },
+              "help": {
+                "text": "Parameterise with '?' placeholders."
+              },
+              "id": "SQL-CONCAT-STR",
+              "name": "SQL-CONCAT-STR",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "String-concatenated SQL statement"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "ContentProvider selection concatenated"
+              },
+              "help": {
+                "text": "Bind selection args; never concatenate selection or uri segments."
+              },
+              "id": "SQL-PROVIDER-QUERY-CONCAT",
+              "name": "SQL-PROVIDER-QUERY-CONCAT",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "ContentProvider selection concatenated"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Raw SQL is executed. If any part of the statement is built from external input, SQL injection is possible."
+              },
+              "help": {
+                "text": "Use '?' placeholders with selectionArgs / bindArgs."
+              },
+              "id": "SQL-RAW",
+              "name": "SQL-RAW",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "Raw SQL API (rawQuery/execSQL)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Data placed on clipboard"
+              },
+              "help": {
+                "text": "Mark sensitive clips (EXTRA_IS_SENSITIVE) or avoid the clipboard."
+              },
+              "id": "STORE-CLIPBOARD-SET",
+              "name": "STORE-CLIPBOARD-SET",
+              "properties": {
+                "category": "Storage",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Data placed on clipboard"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Sensitive values stored in plaintext XML in the app sandbox (readable on rooted device, backups, or with run-as on debuggable apps)."
+              },
+              "help": {
+                "text": "Use EncryptedSharedPreferences / Keystore-wrapped keys."
+              },
+              "id": "STORE-PREFS-SENSITIVE",
+              "name": "STORE-PREFS-SENSITIVE",
+              "properties": {
+                "category": "Storage",
+                "cwe": "CWE-312",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Sensitive key written to SharedPreferences"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Cleartext http:// URL"
+              },
+              "help": {
+                "text": "Use HTTPS everywhere."
+              },
+              "id": "TLS-HTTP-URL",
+              "name": "TLS-HTTP-URL",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-319",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "Cleartext http:// URL"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "file:// or content:// access from the WebView can expose app-private files if untrusted content is rendered."
+              },
+              "help": {
+                "text": "setAllowFileAccess(false) unless required; serve local assets with WebViewAssetLoader."
+              },
+              "id": "WV-FILE-ACCESS",
+              "name": "WV-FILE-ACCESS",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "WebView file access enabled"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "JS is enabled; risk depends on whether untrusted content can be loaded."
+              },
+              "help": {
+                "text": "Enable only for trusted origins."
+              },
+              "id": "WV-JS-ENABLED",
+              "name": "WV-JS-ENABLED",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-79",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "JavaScript enabled in WebView"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A file:// page can read other local files / any origin: classic local-file-theft chain."
+              },
+              "help": {
+                "text": "Keep both settings false (default on API 16+)."
+              },
+              "id": "WV-UNIVERSAL-FILE",
+              "name": "WV-UNIVERSAL-FILE",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Universal / file-URL cross-origin access in WebView"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

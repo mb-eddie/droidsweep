@@ -56,7 +56,7 @@ struct Cli {
     /// Only scan code under the app's own package path
     #[arg(long)]
     app_only: bool,
-    /// Decompiler used when TARGET is an .apk
+    /// Decompiler preference when TARGET is an .apk (jadx falls back to apktool on failure; apktool forces apktool)
     #[arg(long, value_enum, default_value_t = Decompiler::Auto)]
     decompiler: Decompiler,
     /// Exit with status 2 if any finding at/above this severity exists (CI gate)
@@ -86,15 +86,72 @@ struct Cli {
 }
 
 const LIB_PREFIXES: &[&str] = &[
-    "/androidx/", "/android/support/", "/kotlin/", "/kotlinx/", "/com/google/android/gms/", "/com/google/android/material/",
-    "/com/google/firebase/", "/okhttp3/", "/okio/", "/retrofit2/", "/com/squareup/", "/org/apache/", "/org/bouncycastle/",
-    "/com/bumptech/", "/io/reactivex/", "/dagger/", "/javax/", "/com/google/gson/", "/com/fasterxml/", "/org/jetbrains/",
-    "/org/intellij/", "/com/facebook/react/", "/io/flutter/", "/com/airbnb/", "/org/slf4j/", "/com/google/protobuf/",
-    "/com/google/common/", "/io/sentry/", "/com/google/android/exoplayer2/", "/org/greenrobot/", "/com/google/crypto/tink/",
-    "/org/conscrypt/", "/com/google/errorprone/", "/j$/",
+    "/androidx/",
+    "/android/support/",
+    "/kotlin/",
+    "/kotlinx/",
+    "/com/google/android/gms/",
+    "/com/google/android/material/",
+    "/com/google/firebase/",
+    "/okhttp3/",
+    "/okio/",
+    "/retrofit2/",
+    "/com/squareup/",
+    "/org/apache/",
+    "/org/bouncycastle/",
+    "/com/bumptech/",
+    "/io/reactivex/",
+    "/dagger/",
+    "/javax/",
+    "/com/google/gson/",
+    "/com/fasterxml/",
+    "/org/jetbrains/",
+    "/org/intellij/",
+    "/com/facebook/react/",
+    "/io/flutter/",
+    "/com/airbnb/",
+    "/org/slf4j/",
+    "/com/google/protobuf/",
+    "/com/google/common/",
+    "/io/sentry/",
+    "/com/google/android/exoplayer2/",
+    "/org/greenrobot/",
+    "/com/google/crypto/tink/",
+    "/org/conscrypt/",
+    "/com/google/errorprone/",
+    "/j$/",
 ];
-const SKIP_RES_DIRS: &[&str] = &["/res/layout", "/res/drawable", "/res/anim", "/res/color", "/res/mipmap", "/res/menu", "/res/animator", "/res/interpolator", "/res/transition"];
-const TEXT_EXT: &[&str] = &["smali", "xml", "json", "js", "html", "htm", "properties", "txt", "cfg", "conf", "yml", "yaml", "gradle", "kts", "ini", "env", "pem", "plist"];
+const SKIP_RES_DIRS: &[&str] = &[
+    "/res/layout",
+    "/res/drawable",
+    "/res/anim",
+    "/res/color",
+    "/res/mipmap",
+    "/res/menu",
+    "/res/animator",
+    "/res/interpolator",
+    "/res/transition",
+];
+const TEXT_EXT: &[&str] = &[
+    "smali",
+    "xml",
+    "json",
+    "js",
+    "html",
+    "htm",
+    "properties",
+    "txt",
+    "cfg",
+    "conf",
+    "yml",
+    "yaml",
+    "gradle",
+    "kts",
+    "ini",
+    "env",
+    "pem",
+    "plist",
+];
 const MAX_FILE: u64 = 4 * 1024 * 1024;
 
 struct FileEntry {
@@ -116,10 +173,14 @@ fn main() {
 fn run() -> Result<i32> {
     let cli = Cli::parse();
     if let Some(t) = cli.threads {
-        rayon::ThreadPoolBuilder::new().num_threads(t).build_global().ok();
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(t)
+            .build_global()
+            .ok();
     }
     let start = Instant::now();
-    std::fs::create_dir_all(&cli.out)?;
+    std::fs::create_dir_all(&cli.out)
+        .with_context(|| format!("cannot create output directory '{}'", cli.out.display()))?;
     let color = !cli.no_color && std::io::stdout().is_terminal();
 
     // 1. locate / decompile
@@ -130,7 +191,12 @@ fn run() -> Result<i32> {
     } else {
         bail!("{} does not exist", cli.target.display());
     };
-    let manifest_path = find_manifest(&root).ok_or_else(|| anyhow!("AndroidManifest.xml not found under {} (expected JADX 'resources/' or apktool layout)", root.display()))?;
+    let manifest_path = find_manifest(&root).ok_or_else(|| {
+        anyhow!(
+            "AndroidManifest.xml not found under {} (expected JADX 'resources/' or apktool layout)",
+            root.display()
+        )
+    })?;
 
     // 2. manifest first
     let mf = manifest::analyze(&manifest_path, &root)?;
@@ -144,23 +210,50 @@ fn run() -> Result<i32> {
     let mut native_jni: BTreeSet<String> = BTreeSet::new();
     let mut embedded_code: BTreeSet<String> = BTreeSet::new();
     let mut frameworks: BTreeSet<String> = BTreeSet::new();
-    for e in WalkDir::new(&root).into_iter().filter_entry(|e| !matches!(e.file_name().to_string_lossy().as_ref(), ".git" | "node_modules" | "__MACOSX")).filter_map(|e| e.ok()) {
+    for e in WalkDir::new(&root)
+        .into_iter()
+        .filter_entry(|e| {
+            !matches!(
+                e.file_name().to_string_lossy().as_ref(),
+                ".git" | "node_modules" | "__MACOSX"
+            )
+        })
+        .filter_map(|e| e.ok())
+    {
         if !e.file_type().is_file() {
             continue;
         }
         let abs = e.path().to_path_buf();
-        let rel = abs.strip_prefix(&root).unwrap_or(&abs).to_string_lossy().replace('\\', "/");
+        let rel = abs
+            .strip_prefix(&root)
+            .unwrap_or(&abs)
+            .to_string_lossy()
+            .replace('\\', "/");
         let lower = format!("/{}", rel.to_ascii_lowercase());
-        let ext = abs.extension().map(|s| s.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
-        let fname = abs.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let ext = abs
+            .extension()
+            .map(|s| s.to_string_lossy().to_ascii_lowercase())
+            .unwrap_or_default();
+        let fname = abs
+            .file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
 
         if ext == "so" {
             native.insert(fname.clone());
             match fname.as_str() {
-                "libflutter.so" => { frameworks.insert("Flutter".into()); }
-                "libreactnativejni.so" | "libhermes.so" | "libjsc.so" => { frameworks.insert("React Native".into()); }
-                "libmonodroid.so" | "libxamarin-app.so" => { frameworks.insert("Xamarin/.NET".into()); }
-                "libunity.so" => { frameworks.insert("Unity".into()); }
+                "libflutter.so" => {
+                    frameworks.insert("Flutter".into());
+                }
+                "libreactnativejni.so" | "libhermes.so" | "libjsc.so" => {
+                    frameworks.insert("React Native".into());
+                }
+                "libmonodroid.so" | "libxamarin-app.so" => {
+                    frameworks.insert("Xamarin/.NET".into());
+                }
+                "libunity.so" => {
+                    frameworks.insert("Unity".into());
+                }
                 _ => {}
             }
             // Cheap JNI bridge inventory: JNI_OnLoad / RegisterNatives indicate native entry points.
@@ -169,9 +262,15 @@ fn run() -> Result<i32> {
                 let mut cap = Vec::new();
                 if f.take(16 * 1024 * 1024).read_to_end(&mut cap).is_ok() {
                     let mut marks = Vec::new();
-                    if contains_subslice(&cap, b"JNI_OnLoad") { marks.push("JNI_OnLoad"); }
-                    if contains_subslice(&cap, b"RegisterNatives") { marks.push("RegisterNatives"); }
-                    if contains_subslice(&cap, b"Java_") { marks.push("Java_* exports"); }
+                    if contains_subslice(&cap, b"JNI_OnLoad") {
+                        marks.push("JNI_OnLoad");
+                    }
+                    if contains_subslice(&cap, b"RegisterNatives") {
+                        marks.push("RegisterNatives");
+                    }
+                    if contains_subslice(&cap, b"Java_") {
+                        marks.push("Java_* exports");
+                    }
                     if !marks.is_empty() {
                         native_jni.insert(format!("{fname}: {}", marks.join(", ")));
                     }
@@ -179,13 +278,23 @@ fn run() -> Result<i32> {
             }
             continue;
         }
-        if matches!(ext.as_str(), "dex" | "jar" | "apk") && (lower.contains("/assets/") || lower.contains("/res/raw/")) {
+        if matches!(ext.as_str(), "dex" | "jar" | "apk")
+            && (lower.contains("/assets/") || lower.contains("/res/raw/"))
+        {
             embedded_code.insert(rel.clone());
         }
-        if fname == "index.android.bundle" { frameworks.insert("React Native".into()); }
-        if fname == "cordova.js" { frameworks.insert("Cordova/Ionic".into()); }
-        if lower.contains("/flutter_assets/") { frameworks.insert("Flutter".into()); }
-        if lower.contains("/assemblies/") && ext == "dll" { frameworks.insert("Xamarin/.NET".into()); }
+        if fname == "index.android.bundle" {
+            frameworks.insert("React Native".into());
+        }
+        if fname == "cordova.js" {
+            frameworks.insert("Cordova/Ionic".into());
+        }
+        if lower.contains("/flutter_assets/") {
+            frameworks.insert("Flutter".into());
+        }
+        if lower.contains("/assemblies/") && ext == "dll" {
+            frameworks.insert("Xamarin/.NET".into());
+        }
 
         let is_code = ext == "java" || ext == "kt";
         if !is_code && !TEXT_EXT.contains(&ext.as_str()) {
@@ -213,15 +322,39 @@ fn run() -> Result<i32> {
     // 4. scan (parallel)
     let engine = scanner::Engine::new(rules::all());
     stats.rules_loaded = engine.rule_count();
-    let mut results: Vec<scanner::FileResult> = files.par_iter().filter_map(|f| engine.scan_file(&f.abs, &f.rel, f.is_code, cli.max_per_file)).collect();
+    let mut results: Vec<scanner::FileResult> = files
+        .par_iter()
+        .filter_map(|f| engine.scan_file(&f.abs, &f.rel, f.is_code, cli.max_per_file))
+        .collect();
     results.sort_by(|a, b| a.rel.cmp(&b.rel));
     let taint_out = taint::propagate(&mut results);
     stats.files_scanned = results.len();
     stats.code_files = files.iter().filter(|f| f.is_code).count();
 
-    let code_stems: Vec<String> = files.iter().filter(|f| f.is_code).map(|f| Path::new(&f.rel).file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_default()).collect();
-    let obf = code_stems.iter().filter(|s| s.len() <= 2 || (s.starts_with('C') && s.len() >= 5 && s[1..s.len() - 1].chars().all(|c| c.is_ascii_digit()))).count();
-    stats.obfuscation_ratio = if code_stems.is_empty() { 0.0 } else { obf as f64 / code_stems.len() as f64 };
+    let code_stems: Vec<String> = files
+        .iter()
+        .filter(|f| f.is_code)
+        .map(|f| {
+            Path::new(&f.rel)
+                .file_stem()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_default()
+        })
+        .collect();
+    let obf = code_stems
+        .iter()
+        .filter(|s| {
+            s.len() <= 2
+                || (s.starts_with('C')
+                    && s.len() >= 5
+                    && s[1..s.len() - 1].chars().all(|c| c.is_ascii_digit()))
+        })
+        .count();
+    stats.obfuscation_ratio = if code_stems.is_empty() {
+        0.0
+    } else {
+        obf as f64 / code_stems.len() as f64
+    };
 
     // 5. aggregate
     let mut findings: Vec<Finding> = mf.findings.clone();
@@ -246,18 +379,37 @@ fn run() -> Result<i32> {
             let r = &engine.rules[h.rule].r;
             match r.kind {
                 Kind::Source => {
-                    *sources.counts.entry(format!("{} ({})", r.title, r.id)).or_insert(0) += 1;
-                    src_ids_by_file.entry(h.file.clone()).or_default().insert(r.id.to_string());
+                    *sources
+                        .counts
+                        .entry(format!("{} ({})", r.title, r.id))
+                        .or_insert(0) += 1;
+                    src_ids_by_file
+                        .entry(h.file.clone())
+                        .or_default()
+                        .insert(r.id.to_string());
                     let n = sample_per_rule.entry(r.id).or_insert(0);
                     if *n < 4 {
                         *n += 1;
-                        sources.samples.push(SourceSample { kind: r.id.into(), file: h.file.clone(), line: h.line, snippet: h.snippet.clone() });
+                        sources.samples.push(SourceSample {
+                            kind: r.id.into(),
+                            file: h.file.clone(),
+                            line: h.line,
+                            snippet: h.snippet.clone(),
+                        });
                     }
                     if let Some(k) = &h.cap {
                         if r.id == "SRC-INTENT-EXTRA" {
-                            sources.intent_extra_keys.entry(h.file.clone()).or_default().push(k.clone());
+                            sources
+                                .intent_extra_keys
+                                .entry(h.file.clone())
+                                .or_default()
+                                .push(k.clone());
                         } else if r.id == "SRC-DEEPLINK" {
-                            sources.query_params.entry(h.file.clone()).or_default().push(k.clone());
+                            sources
+                                .query_params
+                                .entry(h.file.clone())
+                                .or_default()
+                                .push(k.clone());
                         }
                     }
                 }
@@ -299,16 +451,22 @@ fn run() -> Result<i32> {
                         *truncated.entry(r.id).or_insert(0) += 1;
                         continue;
                     }
-                    let mut f = Finding::new(r.id, r.title, r.category, r.severity, h.confidence, r.cwe)
-                        .at(&h.file, Some(h.line))
-                        .origin("code")
-                        .desc(r.desc)
-                        .fix(r.fix)
-                        .dynamic(r.dynamic);
+                    let mut f =
+                        Finding::new(r.id, r.title, r.category, r.severity, h.confidence, r.cwe)
+                            .at(&h.file, Some(h.line))
+                            .origin("code")
+                            .desc(r.desc)
+                            .fix(r.fix)
+                            .dynamic(r.dynamic);
                     f.snippet = Some(h.snippet.clone());
                     f.tainted_by = h.tainted_by.clone();
                     f.sanitizer_nearby = h.sanitizer;
-                    if h.tainted_by.is_some() && r.severity < Severity::High && h.confidence == Confidence::High && r.kind == Kind::Sink && !h.sanitizer {
+                    if h.tainted_by.is_some()
+                        && r.severity < Severity::High
+                        && h.confidence == Confidence::High
+                        && r.kind == Kind::Sink
+                        && !h.sanitizer
+                    {
                         f.severity = r.severity.bump();
                     }
                     if r.kind == Kind::Secret {
@@ -322,15 +480,29 @@ fn run() -> Result<i32> {
             }
         }
     }
-    for v in sources.intent_extra_keys.values_mut() { v.sort(); v.dedup(); }
-    for v in sources.query_params.values_mut() { v.sort(); v.dedup(); }
+    for v in sources.intent_extra_keys.values_mut() {
+        v.sort();
+        v.dedup();
+    }
+    for v in sources.query_params.values_mut() {
+        v.sort();
+        v.dedup();
+    }
 
     // 6. protections
     let ic = |id: &str| ind_counts.get(id).copied().unwrap_or(0);
     let nsc_present = app.network_security_config.is_some();
-    let nsc_pins = nsc_present && !findings.iter().any(|f| f.id == "NSC-NO-PINNING" || f.id == "NSC-MISSING");
+    let nsc_pins = nsc_present
+        && !findings
+            .iter()
+            .any(|f| f.id == "NSC-NO-PINNING" || f.id == "NSC-MISSING");
     let pin_ev = ic("IND-PIN-OKHTTP") + ic("IND-PIN-LIB") + ic("IND-PIN-HASH") + nsc_pins as usize;
-    let prot = |name: &str, ev: usize, imp: &str| Protection { name: name.into(), detected: ev > 0, evidence: ev, implication: imp.into() };
+    let prot = |name: &str, ev: usize, imp: &str| Protection {
+        name: name.into(),
+        detected: ev > 0,
+        evidence: ev,
+        implication: imp.into(),
+    };
     let protections = vec![
         prot("Certificate pinning", pin_ev, "If detected, proxy interception fails until pinning is handled in your lab; if absent, a trusted proxy CA is enough."),
         prot("Root detection", ic("IND-ROOT"), "App may refuse to run or degrade on rooted/Magisk devices."),
@@ -350,7 +522,13 @@ fn run() -> Result<i32> {
     ];
 
     // 7. derived findings
-    let pr = |n: &str| protections.iter().find(|p| p.name == n).map(|p| p.detected).unwrap_or(false);
+    let pr = |n: &str| {
+        protections
+            .iter()
+            .find(|p| p.name == n)
+            .map(|p| p.detected)
+            .unwrap_or(false)
+    };
     if pr("BiometricPrompt usage") && !pr("BiometricPrompt bound to CryptoObject") {
         findings.push(Finding::new("AUTH-BIOMETRIC-NO-CRYPTO", "BiometricPrompt used without a Keystore-bound CryptoObject", "Authentication", Severity::Medium, Confidence::Medium, "CWE-287")
             .at("(app-wide)", None).origin("derived")
@@ -359,10 +537,23 @@ fn run() -> Result<i32> {
             .dynamic("Trace BiometricPrompt.AuthenticationCallback with Frida and check whether protected actions need a real auth result."));
         finding_kinds.push(None);
     }
-    if stats.code_files > 0 && !pr("FLAG_SECURE screenshot protection") && !app.permissions.is_empty() {
-        findings.push(Finding::new("RES-NO-FLAG-SECURE", "No FLAG_SECURE usage found (screens can be captured / appear in recents)", "Resilience", Severity::Info, Confidence::Medium, "CWE-200")
-            .at("(app-wide)", None).origin("derived")
-            .fix("Set FLAG_SECURE on screens showing credentials, tokens or financial data."));
+    if stats.code_files > 0
+        && !pr("FLAG_SECURE screenshot protection")
+        && !app.permissions.is_empty()
+    {
+        findings.push(
+            Finding::new(
+                "RES-NO-FLAG-SECURE",
+                "No FLAG_SECURE usage found (screens can be captured / appear in recents)",
+                "Resilience",
+                Severity::Info,
+                Confidence::Medium,
+                "CWE-200",
+            )
+            .at("(app-wide)", None)
+            .origin("derived")
+            .fix("Set FLAG_SECURE on screens showing credentials, tokens or financial data."),
+        );
         finding_kinds.push(None);
     }
     if stats.code_files > 30 && stats.obfuscation_ratio < 0.05 {
@@ -388,16 +579,51 @@ fn run() -> Result<i32> {
         class_files.insert(key.replace('/', "."), f.rel.clone());
     }
     #[derive(Clone)]
-    struct Exposure { comp: usize, note: String, strong: bool, comp_file: String }
+    struct Exposure {
+        comp: usize,
+        note: String,
+        strong: bool,
+        comp_file: String,
+    }
     let mut by_file: HashMap<String, Vec<Exposure>> = HashMap::new();
-    for (i, c) in mf.components.iter().enumerate().filter(|(_, c)| c.exported && c.enabled) {
-        let base = c.name.split('$').next().unwrap_or(&c.name).replace('.', "/");
+    for (i, c) in mf
+        .components
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| c.exported && c.enabled)
+    {
+        let base = c
+            .name
+            .split('$')
+            .next()
+            .unwrap_or(&c.name)
+            .replace('.', "/");
         let dotted = c.name.split('$').next().unwrap_or(&c.name);
-        let file = class_files.get(&base).or_else(|| class_files.get(dotted)).cloned();
+        let file = class_files
+            .get(&base)
+            .or_else(|| class_files.get(dotted))
+            .cloned();
         if let Some(file) = file {
-            let unprotected = (c.permission.is_none() && c.read_permission.is_none() && c.write_permission.is_none()) || c.permission_weak;
-            let note = format!("exported {} {}{}", c.kind, c.name, if unprotected { "" } else { " (permission-protected)" });
-            let ex = Exposure { comp: i, note, strong: unprotected, comp_file: file.clone() };
+            let unprotected = (c.permission.is_none()
+                && c.read_permission.is_none()
+                && c.write_permission.is_none())
+                || c.permission_weak;
+            let note = format!(
+                "exported {} {}{}",
+                c.kind,
+                c.name,
+                if unprotected {
+                    ""
+                } else {
+                    " (permission-protected)"
+                }
+            );
+            let ex = Exposure {
+                comp: i,
+                note,
+                strong: unprotected,
+                comp_file: file.clone(),
+            };
             // Direct file plus files reachable through resolved method calls (bounded BFS).
             let mut reach: BTreeSet<String> = BTreeSet::new();
             let mut q: VecDeque<String> = VecDeque::new();
@@ -424,10 +650,16 @@ fn run() -> Result<i32> {
     }
     let mut path_acc: BTreeMap<usize, AttackPath> = BTreeMap::new();
     for (i, f) in findings.iter_mut().enumerate() {
-        if f.origin != "code" { continue; }
-        let Some(exps) = by_file.get(&f.file) else { continue };
+        if f.origin != "code" {
+            continue;
+        }
+        let Some(exps) = by_file.get(&f.file) else {
+            continue;
+        };
         let kind = finding_kinds.get(i).copied().flatten();
-        if !matches!(kind, Some(Kind::Sink) | Some(Kind::Weakness)) { continue; }
+        if !matches!(kind, Some(Kind::Sink) | Some(Kind::Weakness)) {
+            continue;
+        }
         for ex in exps {
             let note = if f.file == ex.comp_file {
                 ex.note.clone()
@@ -440,10 +672,17 @@ fn run() -> Result<i32> {
             if kind == Some(Kind::Sink) && ex.strong && f.confidence >= Confidence::Medium {
                 let comp = &mf.components[ex.comp];
                 let e = path_acc.entry(ex.comp).or_insert_with(|| AttackPath {
-                    component: comp.name.clone(), component_kind: comp.kind.clone(), file: ex.comp_file.clone(),
+                    component: comp.name.clone(),
+                    component_kind: comp.kind.clone(),
+                    file: ex.comp_file.clone(),
                     permission: comp.permission.clone(),
-                    sources: src_ids_by_file.get(&ex.comp_file).map(|s| s.iter().cloned().collect()).unwrap_or_default(),
-                    sinks: vec![], tainted_sinks: 0, helper_files: vec![],
+                    sources: src_ids_by_file
+                        .get(&ex.comp_file)
+                        .map(|s| s.iter().cloned().collect())
+                        .unwrap_or_default(),
+                    sinks: vec![],
+                    tainted_sinks: 0,
+                    helper_files: vec![],
                 });
                 let sink_label = if f.file == ex.comp_file {
                     format!("{}@L{}", f.id, f.line.unwrap_or(0))
@@ -455,36 +694,85 @@ fn run() -> Result<i32> {
                 };
                 if !e.sinks.contains(&sink_label) {
                     e.sinks.push(sink_label);
-                    if f.tainted_by.is_some() { e.tainted_sinks += 1; }
+                    if f.tainted_by.is_some() {
+                        e.tainted_sinks += 1;
+                    }
                 }
             }
         }
-        if f.tainted_by.is_some() && exps.iter().any(|e| e.strong) && f.severity < Severity::High && kind == Some(Kind::Sink) {
+        if f.tainted_by.is_some()
+            && exps.iter().any(|e| e.strong)
+            && f.severity < Severity::High
+            && kind == Some(Kind::Sink)
+        {
             f.severity = f.severity.bump();
         }
     }
-    let mut attack_paths: Vec<AttackPath> = path_acc.into_values().filter(|p| !p.sinks.is_empty()).collect();
+    let mut attack_paths: Vec<AttackPath> = path_acc
+        .into_values()
+        .filter(|p| !p.sinks.is_empty())
+        .collect();
     for p in &mut attack_paths {
         p.helper_files.sort();
         p.helper_files.dedup();
     }
-    attack_paths.sort_by(|a, b| b.tainted_sinks.cmp(&a.tainted_sinks).then(b.sinks.len().cmp(&a.sinks.len())).then(a.component.cmp(&b.component)));
+    attack_paths.sort_by(|a, b| {
+        b.tainted_sinks
+            .cmp(&a.tainted_sinks)
+            .then(b.sinks.len().cmp(&a.sinks.len()))
+            .then(a.component.cmp(&b.component))
+    });
 
     // 9. filter / sort
-    findings.retain(|f| f.severity >= cli.min_severity && !cli.ignore.iter().any(|p| f.id.starts_with(p.as_str())));
-    findings.sort_by(|a, b| b.severity.cmp(&a.severity).then(b.confidence.cmp(&a.confidence)).then(a.id.cmp(&b.id)).then(a.file.cmp(&b.file)).then(a.line.cmp(&b.line)));
+    findings.retain(|f| {
+        f.severity >= cli.min_severity && !cli.ignore.iter().any(|p| f.id.starts_with(p.as_str()))
+    });
+    findings.sort_by(|a, b| {
+        b.severity
+            .cmp(&a.severity)
+            .then(b.confidence.cmp(&a.confidence))
+            .then(a.id.cmp(&b.id))
+            .then(a.file.cmp(&b.file))
+            .then(a.line.cmp(&b.line))
+    });
 
     // 10. network inventory
     let mut hosts: BTreeSet<String> = BTreeSet::new();
     let mut cleartext: BTreeSet<String> = BTreeSet::new();
     let mut firebase: BTreeSet<String> = BTreeSet::new();
-    let noise = ["schemas.android.com", "www.w3.org", "schemas.xmlsoap.org", "xmlpull.org", "www.apache.org", "apache.org", "java.sun.com", "xml.org", "ns.adobe.com", "developer.android.com", "www.example.com", "example.com", "localhost", "tools.android.com", "purl.org"];
+    let noise = [
+        "schemas.android.com",
+        "www.w3.org",
+        "schemas.xmlsoap.org",
+        "xmlpull.org",
+        "www.apache.org",
+        "apache.org",
+        "java.sun.com",
+        "xml.org",
+        "ns.adobe.com",
+        "developer.android.com",
+        "www.example.com",
+        "example.com",
+        "localhost",
+        "tools.android.com",
+        "purl.org",
+    ];
     for u in &urls {
         let after = u.split_once("://").map(|x| x.1).unwrap_or(u);
-        let host = after.split(['/', ':', '?', '#']).next().unwrap_or("").to_ascii_lowercase();
-        if host.is_empty() || !host.contains('.') || noise.iter().any(|n| host == *n) { continue; }
-        if host.ends_with(".firebaseio.com") { firebase.insert(format!("https://{host}")); }
-        if u.starts_with("http://") && !host.starts_with("127.") && !host.starts_with("10.0.2.2") { cleartext.insert(u.clone()); }
+        let host = after
+            .split(['/', ':', '?', '#'])
+            .next()
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if host.is_empty() || !host.contains('.') || noise.iter().any(|n| host == *n) {
+            continue;
+        }
+        if host.ends_with(".firebaseio.com") {
+            firebase.insert(format!("https://{host}"));
+        }
+        if u.starts_with("http://") && !host.starts_with("127.") && !host.starts_with("10.0.2.2") {
+            cleartext.insert(u.clone());
+        }
         hosts.insert(host);
     }
 
@@ -499,7 +787,15 @@ fn run() -> Result<i32> {
         "Secrets are redacted in reports (first/last characters only).".to_string(),
     ];
     if !truncated.is_empty() {
-        limitations.push(format!("Per-rule cap ({}) truncated: {}.", cli.max_per_rule, truncated.iter().map(|(k, v)| format!("{k} (+{v})")).collect::<Vec<_>>().join(", ")));
+        limitations.push(format!(
+            "Per-rule cap ({}) truncated: {}.",
+            cli.max_per_rule,
+            truncated
+                .iter()
+                .map(|(k, v)| format!("{k} (+{v})"))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ));
     }
 
     let mut rep = Report {
@@ -543,7 +839,10 @@ fn run() -> Result<i32> {
         std::fs::write(cli.out.join("frida_trace.js"), dynamic::frida_script(&rep))?;
     }
     if !cli.quiet {
-        print!("{}", report::console(&rep, color, &cli.out.display().to_string(), 15));
+        print!(
+            "{}",
+            report::console(&rep, color, &cli.out.display().to_string(), 15)
+        );
     }
     if let Some(th) = cli.fail_on {
         if rep.findings.iter().any(|f| f.severity >= th) {
@@ -561,48 +860,181 @@ fn contains_subslice(hay: &[u8], needle: &[u8]) -> bool {
 }
 
 fn is_text_manifest(p: &Path) -> bool {
-    std::fs::read(p).map(|b| !b.starts_with(&[0x03, 0x00, 0x08, 0x00])).unwrap_or(false)
+    std::fs::read(p)
+        .map(|b| !b.starts_with(&[0x03, 0x00, 0x08, 0x00]))
+        .unwrap_or(false)
 }
 
 fn find_manifest(root: &Path) -> Option<PathBuf> {
-    for c in ["resources/AndroidManifest.xml", "AndroidManifest.xml", "app/src/main/AndroidManifest.xml"] {
+    for c in [
+        "resources/AndroidManifest.xml",
+        "AndroidManifest.xml",
+        "app/src/main/AndroidManifest.xml",
+    ] {
         let p = root.join(c);
         if p.is_file() && is_text_manifest(&p) {
             return Some(p);
         }
     }
-    WalkDir::new(root).max_depth(5).into_iter().filter_map(|e| e.ok())
+    WalkDir::new(root)
+        .max_depth(5)
+        .into_iter()
+        .filter_map(|e| e.ok())
         .find(|e| e.file_name() == "AndroidManifest.xml" && is_text_manifest(e.path()))
         .map(|e| e.path().to_path_buf())
 }
 
 fn have(tool: &str) -> bool {
-    Command::new(tool).arg("--version").output().is_ok()
+    Command::new(tool)
+        .arg("--version")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
+fn has_source_code(dir: &Path) -> bool {
+    WalkDir::new(dir)
+        .into_iter()
+        .filter_map(|e| e.ok())
+        .any(|e| {
+            e.file_type().is_file()
+                && e.path()
+                    .extension()
+                    .and_then(|s| s.to_str())
+                    .map(|ext| matches!(ext.to_ascii_lowercase().as_str(), "java" | "kt" | "smali"))
+                    .unwrap_or(false)
+        })
+}
+
+fn output_tail(output: &std::process::Output) -> String {
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let text = if stderr.trim().is_empty() {
+        stdout
+    } else {
+        stderr
+    };
+    let lines: Vec<&str> = text
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    let start = lines.len().saturating_sub(12);
+    lines[start..].join("\n  ")
+}
+
+fn run_decompiler(
+    name: &str,
+    mut cmd: Command,
+    dir: &Path,
+    require_code_for_partial: bool,
+) -> std::result::Result<(), String> {
+    let output = cmd
+        .output()
+        .map_err(|e| format!("failed to start {name}: {e}"))?;
+    let manifest = find_manifest(dir).is_some();
+    if output.status.success() && manifest {
+        return Ok(());
+    }
+    if output.status.success() && !manifest {
+        return Err(format!(
+            "{name} completed but produced no readable AndroidManifest.xml"
+        ));
+    }
+    // Some large APKs make JADX exit non-zero after emitting useful sources.
+    // Keep that partial output when a manifest and code are present; otherwise
+    // treat the run as failed so the caller can fall back to apktool.
+    if manifest && (!require_code_for_partial || has_source_code(dir)) {
+        eprintln!(
+            "[!] {name} exited with {} but produced usable partial output; continuing",
+            output.status
+        );
+        return Ok(());
+    }
+    let tail = output_tail(&output);
+    if tail.is_empty() {
+        Err(format!(
+            "{name} failed ({}) without producing AndroidManifest.xml",
+            output.status
+        ))
+    } else {
+        Err(format!(
+            "{name} failed ({}) without producing AndroidManifest.xml:\n  {tail}",
+            output.status
+        ))
+    }
+}
+
+fn try_jadx(apk: &Path, dir: &Path) -> std::result::Result<(), String> {
+    let mut cmd = Command::new("jadx");
+    cmd.arg("-d").arg(dir).arg(apk);
+    run_decompiler("jadx", cmd, dir, true)
+}
+
+fn try_apktool(apk: &Path, dir: &Path) -> std::result::Result<(), String> {
+    let mut cmd = Command::new("apktool");
+    cmd.args(["d", "-f", "-o"]).arg(dir).arg(apk);
+    run_decompiler("apktool", cmd, dir, false)
 }
 
 fn decompile(apk: &Path, out: &Path, which: Decompiler) -> Result<PathBuf> {
-    let dir = out.join("decompiled");
+    // The Debian/Homebrew wrapper scripts for jadx and apktool `cd` into their
+    // install directory before launching Java, so relative arguments would be
+    // resolved there.  Always hand the tools absolute paths.
+    let apk = std::fs::canonicalize(apk)
+        .with_context(|| format!("cannot resolve APK path '{}'", apk.display()))?;
+    let out_abs = std::fs::canonicalize(out)
+        .with_context(|| format!("cannot resolve output directory '{}'", out.display()))?;
+    let dir = out_abs.join("decompiled");
     let _ = std::fs::remove_dir_all(&dir);
-    let use_jadx = match which {
-        Decompiler::Jadx => true,
-        Decompiler::Apktool => false,
-        Decompiler::Auto => have("jadx"),
+
+    let mut errors: Vec<String> = Vec::new();
+    let mut jadx_available = false;
+    if which != Decompiler::Apktool {
+        jadx_available = have("jadx");
+        if jadx_available {
+            eprintln!("[*] decompiling with jadx -> {}", dir.display());
+            match try_jadx(&apk, &dir) {
+                Ok(()) => return Ok(dir),
+                Err(e) => {
+                    eprintln!("[!] jadx failed: {e}");
+                    errors.push(e);
+                    let _ = std::fs::remove_dir_all(&dir);
+                }
+            }
+        } else {
+            errors.push("jadx not found on PATH".to_string());
+        }
+    }
+
+    if have("apktool") {
+        if jadx_available || which == Decompiler::Apktool {
+            eprintln!("[*] decompiling with apktool -> {}", dir.display());
+        } else {
+            eprintln!(
+                "[*] jadx unavailable; decompiling with apktool -> {}",
+                dir.display()
+            );
+        }
+        match try_apktool(&apk, &dir) {
+            Ok(()) => return Ok(dir),
+            Err(e) => {
+                eprintln!("[!] apktool failed: {e}");
+                errors.push(e);
+            }
+        }
+    } else {
+        errors.push("apktool not found on PATH".to_string());
+    }
+
+    let details = if errors.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", errors.join("; "))
     };
-    if use_jadx {
-        eprintln!("[*] decompiling with jadx -> {}", dir.display());
-        let st = Command::new("jadx").arg("-d").arg(&dir).arg(apk).status().context("failed to run jadx (is it on PATH?)")?;
-        if !st.success() && find_manifest(&dir).is_none() {
-            bail!("jadx failed and produced no manifest");
-        }
-        return Ok(dir);
-    }
-    if which == Decompiler::Apktool || have("apktool") {
-        eprintln!("[*] decompiling with apktool -> {}", dir.display());
-        let st = Command::new("apktool").args(["d", "-f", "-o"]).arg(&dir).arg(apk).status().context("failed to run apktool (is it on PATH?)")?;
-        if !st.success() {
-            bail!("apktool failed");
-        }
-        return Ok(dir);
-    }
-    bail!("no decompiler found: install jadx (preferred, produces Java) or apktool, or pass an already-decompiled directory")
+    bail!(
+        "could not decompile '{}' (install jadx or apktool, or pass an already-decompiled directory){}",
+        apk.display(),
+        details
+    )
 }
