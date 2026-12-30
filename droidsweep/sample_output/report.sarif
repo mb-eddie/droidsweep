@@ -1,0 +1,1755 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Crypto.java"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "SecretKeySpec from literal [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "CRYPTO-HARDCODED-KEY"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/SyncService.java"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "OS command execution [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported service com.acme.notes.SyncService"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "SRC-INTENT-EXTRA (inline)"
+          },
+          "ruleId": "EXEC-COMMAND"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/SyncService.java"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "startActivity/startService with tainted Intent [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported service com.acme.notes.SyncService"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "forward <= SRC-INTENT-EXTRA @L6"
+          },
+          "ruleId": "IPC-START"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Application is debuggable [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "MF-DEBUGGABLE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported ContentProvider com.acme.notes.NotesProvider with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/xml/network_security_config.xml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "network-security-config trusts user-installed CAs [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "NSC-USER-CA"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/NotesProvider.java"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "File built from concatenated path [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider com.acme.notes.NotesProvider"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "SRC-DEEPLINK (inline)"
+          },
+          "ruleId": "PATH-NEW-FILE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/NotesProvider.java"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ParcelFileDescriptor.open (provider file exposure) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider com.acme.notes.NotesProvider"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "f <= SRC-DEEPLINK @L18"
+          },
+          "ruleId": "PATH-PROVIDER-OPENFILE"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/NotesProvider.java"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ContentProvider selection concatenated [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider com.acme.notes.NotesProvider"
+            ],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-PROVIDER-QUERY-CONCAT"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/NotesProvider.java"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Raw SQL API (rawQuery/execSQL) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider com.acme.notes.NotesProvider"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "q <= SRC-PROVIDER @L10 -> selection (L11)"
+          },
+          "ruleId": "SQL-RAW"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Crypto.java"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "TrustManager accepts all certificates [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "TLS-TRUSTALL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Kt.kt"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "WebView.loadUrl with dynamic value [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "HIGH",
+            "tainted_by": "u <= SRC-INTENT-EXTRA @L4"
+          },
+          "ruleId": "WV-LOADURL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "WebView.loadUrl with dynamic value [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "target <= SRC-INTENT-EXTRA @L15 -> stringExtra (L16)"
+          },
+          "ruleId": "WV-LOADURL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "WebView.loadUrl with dynamic value [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": "SRC-INTENT-DATA (inline)"
+          },
+          "ruleId": "WV-LOADURL"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Universal / file-URL cross-origin access in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "HIGH",
+            "tainted_by": null
+          },
+          "ruleId": "WV-UNIVERSAL-FILE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Crypto.java"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Cipher.getInstance(\"AES\") (ECB by default) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "CRYPTO-AES-DEFAULT"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Crypto.java"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Static / zero IV [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "CRYPTO-STATIC-IV"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Sensitive-looking data logged [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "LOG-SENSITIVE"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Backups enabled: allowBackup=true [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-BACKUP"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported service com.acme.notes.SyncService with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported receiver com.acme.notes.BootReceiver with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Custom permission 'com.acme.notes.PRIV' has weak protectionLevel (normal) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-WEAK"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Provider com.acme.notes.NotesProvider uses grantUriPermissions=\"true\" [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PROVIDER-GRANT"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/xml/network_security_config.xml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "network-security-config permits cleartext globally [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "NSC-CLEARTEXT"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/values/strings.xml"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Google API key [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SEC-GOOGLE-KEY"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/NotesProvider.java"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "String-concatenated SQL statement [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported provider com.acme.notes.NotesProvider"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SQL-CONCAT-STR"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Hardcoded credential-like value [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "SEC-GENERIC"
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "addJavascriptInterface bridge [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "MEDIUM",
+            "tainted_by": null
+          },
+          "ruleId": "WV-JSIFACE"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/Crypto.java"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "MD5 / SHA-1 digest [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "CRYPTO-WEAK-HASH"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/SyncService.java"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Nested Intent extracted from extras [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported service com.acme.notes.SyncService"
+            ],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "IPC-NESTED-INTENT"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "http(s) deep link on com.acme.notes.WebActivity without autoVerify [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-APPLINK-UNVERIFIED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported activity com.acme.notes.WebActivity with no permission [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "receiver com.acme.notes.BootReceiver uses elevated intent-filter priority (999) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-FILTER-PRIORITY"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "minSdkVersion 21 supports legacy Android [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-MIN-SDK-OLD"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: WRITE_EXTERNAL_STORAGE [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "targetSdkVersion 30 lags current platform behaviour [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-TARGET-SDK-OLD"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Exported activity com.acme.notes.WebActivity has risky task settings (taskAffinity/launchMode) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "MF-TASK-HIJACK"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "sources/com/acme/notes/WebActivity.java"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "JavaScript enabled in WebView [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [
+              "exported activity com.acme.notes.WebActivity"
+            ],
+            "severity": "LOW",
+            "tainted_by": null
+          },
+          "ruleId": "WV-JS-ENABLED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Launcher activity com.acme.notes.MainActivity (exported by design) [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-EXPORTED"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "Dangerous permission requested: READ_CONTACTS [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "MF-PERM-DANGEROUS"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/values/strings.xml"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Firebase Realtime Database URL [confidence: high]"
+          },
+          "properties": {
+            "confidence": "high",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "SEC-FIREBASE-DB"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "resources/res/xml/network_security_config.xml"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "No certificate pinning in network-security-config [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "NSC-NO-PINNING"
+        },
+        {
+          "level": "note",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "(app-wide)"
+                },
+                "region": {}
+              }
+            }
+          ],
+          "message": {
+            "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents) [confidence: medium]"
+          },
+          "properties": {
+            "confidence": "medium",
+            "exposed_via": [],
+            "severity": "INFO",
+            "tainted_by": null
+          },
+          "ruleId": "RES-NO-FLAG-SECURE"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "droidsweep",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "'AES' alone resolves to AES/ECB/PKCS5Padding on Android: deterministic, pattern-leaking."
+              },
+              "help": {
+                "text": "Use AES/GCM/NoPadding with a fresh random IV."
+              },
+              "id": "CRYPTO-AES-DEFAULT",
+              "name": "CRYPTO-AES-DEFAULT",
+              "properties": {
+                "category": "Cryptography",
+                "cwe": "CWE-327",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "Cipher.getInstance(\"AES\") (ECB by default)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A symmetric key is embedded in the app; anyone with the APK can decrypt the data."
+              },
+              "help": {
+                "text": "Generate keys in Android Keystore; never ship static keys."
+              },
+              "id": "CRYPTO-HARDCODED-KEY",
+              "name": "CRYPTO-HARDCODED-KEY",
+              "properties": {
+                "category": "Cryptography",
+                "cwe": "CWE-321",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "SecretKeySpec from literal"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Static / zero IV"
+              },
+              "help": {
+                "text": "Generate a fresh random IV per encryption and store it with the ciphertext."
+              },
+              "id": "CRYPTO-STATIC-IV",
+              "name": "CRYPTO-STATIC-IV",
+              "properties": {
+                "category": "Cryptography",
+                "cwe": "CWE-329",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "Static / zero IV"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Weak digest; harmless for checksums, serious if used for passwords, signatures or integrity."
+              },
+              "help": {
+                "text": "Use SHA-256+ (and a KDF such as PBKDF2/Argon2 for passwords)."
+              },
+              "id": "CRYPTO-WEAK-HASH",
+              "name": "CRYPTO-WEAK-HASH",
+              "properties": {
+                "category": "Cryptography",
+                "cwe": "CWE-328",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "MD5 / SHA-1 digest"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A process is spawned; unvalidated input in the command line leads to command injection."
+              },
+              "help": {
+                "text": "Avoid shell invocation; pass argument arrays; allow-list inputs."
+              },
+              "id": "EXEC-COMMAND",
+              "name": "EXEC-COMMAND",
+              "properties": {
+                "category": "Code Execution",
+                "cwe": "CWE-78",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "OS command execution"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "An Intent object is taken from external extras. If it is later launched (startActivity/startService/sendBroadcast/setResult) the caller controls which component runs with this app's privileges."
+              },
+              "help": {
+                "text": "Do not forward received Intents; validate the resolved component against an allow-list."
+              },
+              "id": "IPC-NESTED-INTENT",
+              "name": "IPC-NESTED-INTENT",
+              "properties": {
+                "category": "Intent/IPC",
+                "cwe": "CWE-926",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Nested Intent extracted from extras"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Component launch where the Intent (or its target/extras) may derive from external input."
+              },
+              "help": {
+                "text": "Explicit, allow-listed targets only."
+              },
+              "id": "IPC-START",
+              "name": "IPC-START",
+              "properties": {
+                "category": "Intent/IPC",
+                "cwe": "CWE-926",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "startActivity/startService with tainted Intent"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Logs are readable by anyone with ADB (and by other apps on old Android). Variables named like secrets are written to logcat."
+              },
+              "help": {
+                "text": "Remove logging of secrets; strip logs in release with R8 (-assumenosideeffects)."
+              },
+              "id": "LOG-SENSITIVE",
+              "name": "LOG-SENSITIVE",
+              "properties": {
+                "category": "Logging",
+                "cwe": "CWE-532",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Sensitive-looking data logged"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Unverified web links can be claimed by other apps (link hijacking); users may get a chooser."
+              },
+              "help": {
+                "text": "Add android:autoVerify=\"true\" and host assetlinks.json."
+              },
+              "id": "MF-APPLINK-UNVERIFIED",
+              "name": "MF-APPLINK-UNVERIFIED",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-939",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "http(s) deep link on com.acme.notes.WebActivity without autoVerify"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "App data (databases, shared_prefs, files) can be extracted with adb backup / device transfer."
+              },
+              "help": {
+                "text": "Set allowBackup=false or add fullBackupContent/dataExtractionRules excluding sensitive files."
+              },
+              "id": "MF-BACKUP",
+              "name": "MF-BACKUP",
+              "properties": {
+                "category": "Backup",
+                "cwe": "CWE-530",
+                "masvs": "MASVS-STORAGE"
+              },
+              "shortDescription": {
+                "text": "Backups enabled: allowBackup=true"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "android:debuggable=true lets anyone with ADB attach a debugger, run-as into the sandbox and read all app data."
+              },
+              "help": {
+                "text": "Remove android:debuggable from release builds."
+              },
+              "id": "MF-DEBUGGABLE",
+              "name": "MF-DEBUGGABLE",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-489",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Application is debuggable"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Any app on the device can invoke this provider. Treat every Intent extra, URI and Binder call it handles as attacker-controlled."
+              },
+              "help": {
+                "text": "Set android:exported=\"false\" unless external access is required; otherwise protect with a signature-level permission and validate all inputs."
+              },
+              "id": "MF-EXPORTED",
+              "name": "MF-EXPORTED",
+              "properties": {
+                "category": "Component Exposure",
+                "cwe": "CWE-926",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Exported ContentProvider com.acme.notes.NotesProvider with no permission"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "High priority lets the component intercept ordered broadcasts / compete for implicit intents."
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "MF-FILTER-PRIORITY",
+              "name": "MF-FILTER-PRIORITY",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-926",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "receiver com.acme.notes.BootReceiver uses elevated intent-filter priority (999)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Legacy releases lack newer protections (user-CA restrictions API 24, scoped storage, background limits) and run on devices with unpatched OS bugs."
+              },
+              "help": {
+                "text": "Raise minSdkVersion if the install base allows."
+              },
+              "id": "MF-MIN-SDK-OLD",
+              "name": "MF-MIN-SDK-OLD",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-1104",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "minSdkVersion 21 supports legacy Android"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Shared storage is readable/writable by other apps on older Android."
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "MF-PERM-DANGEROUS",
+              "name": "MF-PERM-DANGEROUS",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-250",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Dangerous permission requested: WRITE_EXTERNAL_STORAGE"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Any app can declare/hold a 'normal' (or user-grantable 'dangerous') permission, so components guarded by it are effectively unprotected."
+              },
+              "help": {
+                "text": "Use protectionLevel=\"signature\" for permissions guarding sensitive IPC."
+              },
+              "id": "MF-PERM-WEAK",
+              "name": "MF-PERM-WEAK",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-276",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Custom permission 'com.acme.notes.PRIV' has weak protectionLevel (normal)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Blanket URI grants allow any URI of the provider to be delegated to other apps via Intent flags."
+              },
+              "help": {
+                "text": "Use <grant-uri-permission> with narrow path / pathPrefix instead of a global grant."
+              },
+              "id": "MF-PROVIDER-GRANT",
+              "name": "MF-PROVIDER-GRANT",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-266",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Provider com.acme.notes.NotesProvider uses grantUriPermissions=\"true\""
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "targetSdkVersion 30 lags current platform behaviour"
+              },
+              "help": {
+                "text": "Raise targetSdkVersion."
+              },
+              "id": "MF-TARGET-SDK-OLD",
+              "name": "MF-TARGET-SDK-OLD",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-1104",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "targetSdkVersion 30 lags current platform behaviour"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Custom taskAffinity or singleTask/singleInstance on exported activities enables task hijacking / StrandHogg-style overlays on older Android."
+              },
+              "help": {
+                "text": "Keep default affinity, prefer standard/singleTop, set taskAffinity=\"\" only on non-exported activities."
+              },
+              "id": "MF-TASK-HIJACK",
+              "name": "MF-TASK-HIJACK",
+              "properties": {
+                "category": "Platform",
+                "cwe": "CWE-1021",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Exported activity com.acme.notes.WebActivity has risky task settings (taskAffinity/launchMode)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "network-security-config permits cleartext globally"
+              },
+              "help": {
+                "text": "Disable cleartext or limit it to development hosts."
+              },
+              "id": "NSC-CLEARTEXT",
+              "name": "NSC-CLEARTEXT",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "network-security-config permits cleartext globally"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "No <pin-set> found. Check code-level pinning (OkHttp CertificatePinner / TrustKit) before concluding pinning is absent."
+              },
+              "help": {
+                "text": ""
+              },
+              "id": "NSC-NO-PINNING",
+              "name": "NSC-NO-PINNING",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "No certificate pinning in network-security-config"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "User-installed certificate authorities are trusted: any user (or malware with consent) can MITM TLS."
+              },
+              "help": {
+                "text": "Remove src=\"user\" from release trust anchors."
+              },
+              "id": "NSC-USER-CA",
+              "name": "NSC-USER-CA",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "network-security-config trusts user-installed CAs"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A File path is assembled from a variable; without canonicalisation '../' sequences escape the intended directory."
+              },
+              "help": {
+                "text": "Resolve with getCanonicalPath() and verify it startsWith() the expected base directory."
+              },
+              "id": "PATH-NEW-FILE",
+              "name": "PATH-NEW-FILE",
+              "properties": {
+                "category": "Path Traversal",
+                "cwe": "CWE-22",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "File built from concatenated path"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A ContentProvider.openFile implementation returns descriptors for paths derived from the URI."
+              },
+              "help": {
+                "text": "Canonicalise and restrict to a fixed directory; restrict provider with permissions."
+              },
+              "id": "PATH-PROVIDER-OPENFILE",
+              "name": "PATH-PROVIDER-OPENFILE",
+              "properties": {
+                "category": "Path Traversal",
+                "cwe": "CWE-22",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "ParcelFileDescriptor.open (provider file exposure)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents)"
+              },
+              "help": {
+                "text": "Set FLAG_SECURE on screens showing credentials, tokens or financial data."
+              },
+              "id": "RES-NO-FLAG-SECURE",
+              "name": "RES-NO-FLAG-SECURE",
+              "properties": {
+                "category": "Resilience",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-RESILIENCE"
+              },
+              "shortDescription": {
+                "text": "No FLAG_SECURE usage found (screens can be captured / appear in recents)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Firebase DB endpoint. Misconfigured rules often allow unauthenticated read/write."
+              },
+              "help": {
+                "text": "Lock down Firebase security rules; require auth."
+              },
+              "id": "SEC-FIREBASE-DB",
+              "name": "SEC-FIREBASE-DB",
+              "properties": {
+                "category": "Hardcoded Secrets",
+                "cwe": "CWE-284",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "Firebase Realtime Database URL"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A value assigned to a credential-named variable looks like a literal secret. (value: s3cr…dE (23 chars))"
+              },
+              "help": {
+                "text": "Remove from the client; fetch short-lived tokens from a backend; rotate the exposed secret."
+              },
+              "id": "SEC-GENERIC",
+              "name": "SEC-GENERIC",
+              "properties": {
+                "category": "Hardcoded Secrets",
+                "cwe": "CWE-798",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "Hardcoded credential-like value"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Google API keys are expected in apps but must be restricted (package + SHA-1, API allow-list)."
+              },
+              "help": {
+                "text": "Restrict the key in Google Cloud console."
+              },
+              "id": "SEC-GOOGLE-KEY",
+              "name": "SEC-GOOGLE-KEY",
+              "properties": {
+                "category": "Hardcoded Secrets",
+                "cwe": "CWE-798",
+                "masvs": "MASVS-CRYPTO"
+              },
+              "shortDescription": {
+                "text": "Google API key"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "String-concatenated SQL statement"
+              },
+              "help": {
+                "text": "Parameterise with '?' placeholders."
+              },
+              "id": "SQL-CONCAT-STR",
+              "name": "SQL-CONCAT-STR",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "String-concatenated SQL statement"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "ContentProvider selection concatenated"
+              },
+              "help": {
+                "text": "Bind selection args; never concatenate selection or uri segments."
+              },
+              "id": "SQL-PROVIDER-QUERY-CONCAT",
+              "name": "SQL-PROVIDER-QUERY-CONCAT",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "ContentProvider selection concatenated"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Raw SQL is executed. If any part of the statement is built from external input, SQL injection is possible."
+              },
+              "help": {
+                "text": "Use '?' placeholders with selectionArgs / bindArgs."
+              },
+              "id": "SQL-RAW",
+              "name": "SQL-RAW",
+              "properties": {
+                "category": "SQL Injection",
+                "cwe": "CWE-89",
+                "masvs": "MASVS-CODE"
+              },
+              "shortDescription": {
+                "text": "Raw SQL API (rawQuery/execSQL)"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Empty checkServerTrusted: every TLS certificate is accepted, nullifying HTTPS."
+              },
+              "help": {
+                "text": "Remove the custom TrustManager; use the platform default or network-security-config."
+              },
+              "id": "TLS-TRUSTALL",
+              "name": "TLS-TRUSTALL",
+              "properties": {
+                "category": "Network/TLS",
+                "cwe": "CWE-295",
+                "masvs": "MASVS-NETWORK"
+              },
+              "shortDescription": {
+                "text": "TrustManager accepts all certificates"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "JS is enabled; risk depends on whether untrusted content can be loaded."
+              },
+              "help": {
+                "text": "Enable only for trusted origins."
+              },
+              "id": "WV-JS-ENABLED",
+              "name": "WV-JS-ENABLED",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-79",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "JavaScript enabled in WebView"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Exposes native methods to JS. Any page that renders in that WebView (including via redirects or injected HTML) can call them."
+              },
+              "help": {
+                "text": "Remove the bridge or restrict to trusted origins (WebViewCompat.addWebMessageListener with allowed origin rules)."
+              },
+              "id": "WV-JSIFACE",
+              "name": "WV-JSIFACE",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-749",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "addJavascriptInterface bridge"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A WebView loads a URL that may be attacker influenced. With JavaScript enabled this can lead to XSS in the app origin, phishing, or file:// / content:// access."
+              },
+              "help": {
+                "text": "Allow-list scheme+host before loading (parse with Uri, compare host exactly); never load external input with JavaScript or file access enabled."
+              },
+              "id": "WV-LOADURL",
+              "name": "WV-LOADURL",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-79",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "WebView.loadUrl with dynamic value"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "A file:// page can read other local files / any origin: classic local-file-theft chain."
+              },
+              "help": {
+                "text": "Keep both settings false (default on API 16+)."
+              },
+              "id": "WV-UNIVERSAL-FILE",
+              "name": "WV-UNIVERSAL-FILE",
+              "properties": {
+                "category": "WebView",
+                "cwe": "CWE-200",
+                "masvs": "MASVS-PLATFORM"
+              },
+              "shortDescription": {
+                "text": "Universal / file-URL cross-origin access in WebView"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
